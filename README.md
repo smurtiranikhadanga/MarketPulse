@@ -19,13 +19,62 @@ The required roles are Admin, Sales Manager, Sales Representative, and Marketing
 
 ## Technology
 
-The required application stack is MERN: MongoDB, Express.js, React.js, and Node.js, using JavaScript. The assessment also specifies Mongoose, REST APIs, JWT authentication, bcrypt password hashing, React Router, and Socket.IO notifications. Some tools are alternatives (such as Tailwind CSS or Bootstrap, Axios or Fetch, and Recharts or Chart.js); no alternative or version is selected in this overview. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for confirmed requirements, proposals, and open decisions.
+The required application stack is MERN: MongoDB, Express.js, React.js, and Node.js, using JavaScript. The assessment also specifies Mongoose, REST APIs, JWT authentication, bcrypt password hashing, React Router, and Socket.IO notifications. Some tools are alternatives (such as Tailwind CSS or Bootstrap, Axios or Fetch, and Recharts or Chart.js). For the Task 04 frontend foundation, the approved choices are React with JavaScript, Vite, Tailwind CSS, and React Router; Axios and Recharts remain deferred. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for confirmed requirements, approved decisions, proposals, and open decisions.
 
 AI account summaries, an AI sales assistant, natural-language search, advanced intent scoring, and an AI campaign generator are optional extensions after the core application. They are not mandatory functionality.
 
 ## Repository status
 
-The Git repository is initialized. Project documentation exists, and application implementation has not started. The `backend/` and `frontend/` directories contain placeholders only. The application has not been established as tested or deployed.
+The frontend has a React/Vite foundation with Tailwind CSS, centralized React Router routes, a shared responsive layout, and role-aware navigation configuration. Product screens are route placeholders; authentication, API integration, business workflows, and backend functionality are not implemented by this foundation.
+
+## Frontend setup
+
+Use Node.js 20.19+ (or 22.12+) and npm. From the repository root:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+For a production build and local preview:
+
+```sh
+npm run build
+npm run preview
+```
+
+The role selector is a navigation preview only. It does not authenticate users or enforce access; backend authorization remains required.
+
+### Frontend structure
+
+```text
+frontend/
+├── index.html
+├── package.json
+├── package-lock.json
+├── vite.config.js
+└── src/
+    ├── App.jsx
+    ├── main.jsx
+    ├── components/
+    │   ├── Brand.jsx
+    │   ├── NavLinkItem.jsx
+    │   └── NavigationPreview.jsx
+    ├── config/
+    │   ├── navigation.js
+    │   └── roles.js
+    ├── layouts/
+    │   └── AppLayout.jsx
+    ├── pages/
+    │   ├── FoundationPage.jsx
+    │   └── NotFoundPage.jsx
+    ├── routes/
+    │   ├── routeConfig.jsx
+    │   └── router.jsx
+    └── styles/
+        └── index.css
+```
 
 ## Project context
 

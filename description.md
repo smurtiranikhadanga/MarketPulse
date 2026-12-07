@@ -1,187 +1,135 @@
-# TASK 04 — React Frontend Foundation
+# TASK 04.1 — Frontend Foundation Corrections
 
-## 1. Objective
+## Objective
 
-Initialize the MarketPulse frontend using React.js and JavaScript. Establish a clean, scalable frontend architecture with Tailwind CSS, React Router, reusable application layouts, and role-aware navigation.
+Resolve the documentation inconsistency and improve the accessibility of the existing responsive mobile navigation drawer without changing the approved frontend architecture or expanding the project scope.
 
-The implementation must provide a reliable foundation for subsequent frontend modules.
+## Context
 
-## 2. Project Context
+Task 04 implemented the React frontend foundation using React, JavaScript, Vite, Tailwind CSS, and React Router.
 
-MarketPulse is an educational B2B Sales and Marketing Intelligence Platform inspired by Demandbase.
+A static code review identified two issues that must be resolved before Task 04 approval.
 
-The frontend will eventually support:
-- Admin
-- Sales Manager
-- Sales Representative
-- Marketing Manager
-
-The application must provide responsive layouts and consistent navigation.
-
-## 3. Technology Selections
-
-The assessment confirms React.js, JavaScript, HTML5, CSS3, and React Router. This task proposes Vite and Tailwind CSS as task-specific selections; no project-owner approval for these selections is recorded, so they remain proposals rather than approved architecture decisions.
+## Approved technology decisions
 
 - React.js
 - JavaScript
 - Vite
-- HTML5
-- CSS3
 - Tailwind CSS
 - React Router
 
-Axios and Recharts are deferred to their respective implementation stages.
+Axios, Recharts, Redux, authentication, and backend integration remain outside this task.
 
-## 4. Requirements
+## Requirements
 
-### 4.1 React Initialization
-- Initialize the frontend inside the existing `frontend/` directory.
-- Use Vite with React and JavaScript.
-- Configure appropriate development and production build scripts.
-- Keep frontend dependencies separate from backend dependencies.
+### 1. Documentation consistency
 
-### 4.2 Tailwind CSS
-- Install and configure Tailwind CSS.
-- Establish reusable design tokens for colors, spacing, typography and other necessary shared styles.
-- Avoid unnecessary custom CSS when Tailwind utilities are sufficient.
+- Inspect `description.md` and `ARCHITECTURE.md`.
+- Correct the outdated approval statement in `description.md`.
+- Ensure the approved Vite and Tailwind decisions are consistent across the documentation.
+- Do not modify unrelated architectural decisions.
 
-### 4.3 Routing
-- Install and configure React Router.
-- Establish a centralized routing structure.
-- Support the documented application navigation destinations.
-- Use a fallback route for unknown URLs.
+### 2. Mobile navigation accessibility
 
-### 4.4 Application Layout
-Create a reusable application layout consisting of:
-- Sidebar navigation.
-- Top navigation/header.
-- Main content area.
-- Responsive mobile navigation.
+Inspect the existing mobile drawer implementation in `frontend/src/layouts/AppLayout.jsx`.
 
-The layout must be reusable across future application pages.
+Implement the necessary accessibility behavior:
 
-### 4.5 Role-Aware Navigation
-Support navigation configuration for the four documented roles:
-1. Admin
-2. Sales Manager
-3. Sales Representative
-4. Marketing Manager
+- Appropriate dialog semantics for the open drawer.
+- Accessible name for the drawer.
+- Move focus into the drawer when opened.
+- Keep keyboard focus within the open drawer.
+- Close the drawer using Escape.
+- Restore focus to the menu trigger after closing.
+- Prevent background scrolling while the drawer is open.
+- Close the drawer when its backdrop is activated.
+- Provide an accessible close control.
+- Ensure keyboard users can operate the navigation.
 
-Navigation visibility must be based on documented role responsibilities.
+Use existing React and browser capabilities. Do not install an additional accessibility library.
 
-Do not invent backend authorization rules. Frontend navigation visibility is not a security boundary.
+Preserve the current visual design and desktop navigation behavior.
 
-### 4.6 Reusable Components
-Create only the foundational components required for this task.
+### 3. Accessibility improvement
 
-Avoid creating unnecessary abstractions or implementing future business modules.
+Add a skip-to-main-content link if it can be implemented cleanly within the existing layout.
 
-### 4.7 Responsive Design
-The application foundation must work on:
-- Desktop
-- Tablet
-- Mobile
+Do not redesign the breadcrumb or introduce new navigation patterns in this task.
 
-Avoid horizontal overflow and ensure the navigation remains usable on smaller screens.
+## Technical constraints
 
-## 5. Expected Frontend Structure
-
-Use this as a proposed structure and adapt only when justified by the implementation:
-
-frontend/
-- public/
-- src/
-  - assets/
-  - components/
-  - layouts/
-  - pages/
-  - routes/
-  - config/
-  - styles/
-  - App.jsx
-  - main.jsx
-- index.html
-- package.json
-- package-lock.json
-- vite.config.js
-
-Do not create empty folders without a practical purpose.
-
-## 6. Constraints
-
-- Follow the existing AGENTS.md instructions.
-- Respect confirmed project requirements and any explicitly owner-approved decisions.
+- Follow `AGENTS.md`.
+- Inspect only relevant frontend and documentation files.
+- Preserve the existing component architecture.
 - Use JavaScript, not TypeScript.
-- Do not introduce Redux or another state-management library.
-- Do not install Axios or Recharts in this task.
-- Do not implement authentication or backend authorization.
-- Do not create fake analytics or business records.
-- Do not build all application modules.
-- Do not modify unrelated backend files.
-- Do not commit, push or deploy.
+- Do not introduce unnecessary dependencies.
+- Do not modify backend files.
+- Do not implement authentication or authorization.
+- Do not create mock business data.
+- Do not redesign the frontend.
+- Do not commit, push, or deploy.
 
-## 7. Acceptance Criteria
+## Expected files
 
-- React frontend starts successfully.
-- Production build completes successfully.
-- Tailwind CSS works correctly.
-- React Router navigation works.
-- Shared application layout renders correctly.
-- Role-aware navigation configuration supports all four roles.
-- Mobile navigation works.
-- Unknown routes display an appropriate fallback.
-- No unnecessary dependencies or unrelated modifications.
-- README setup instructions reflect the actual implementation.
+Primary:
+- `frontend/src/layouts/AppLayout.jsx`
+- `description.md`
 
-## 8. Testing Requirements
+Potentially relevant:
+- Existing navigation components, only if required.
+- `frontend/src/styles/index.css`, only if required.
+- `ARCHITECTURE.md`, only if a documentation correction is necessary.
 
-Verify:
-- Frontend development server startup.
-- Production build.
-- Route navigation.
-- Responsive layout.
-- Navigation configuration for all four roles.
-- Unknown-route handling.
-- Browser console for avoidable errors.
+Avoid modifying other files without a clear technical reason.
 
-## 9. Documentation Updates
+## Acceptance criteria
 
-Update README.md with:
-- Frontend technology choices.
-- Installation instructions.
-- Development command.
-- Production build command.
-- Actual frontend directory structure.
+- Documentation consistently records Vite and Tailwind as approved.
+- Mobile drawer has appropriate accessible dialog semantics.
+- Keyboard focus moves into the drawer when opened.
+- Focus remains within the drawer while open.
+- Escape closes the drawer.
+- Focus returns to the menu trigger after closing.
+- Background scrolling is prevented while the drawer is open.
+- Backdrop and close button behavior work.
+- Skip link reaches the main content.
+- Existing desktop layout and navigation remain unchanged.
+- No unnecessary dependencies are added.
 
-Update ARCHITECTURE.md with frontend technology decisions only if they have been approved by the project owner; otherwise, keep them identified as proposals or unresolved choices.
+## Testing requirements
 
-Do not modify unrelated documentation.
+- Run the frontend production build.
+- Verify the development server starts.
+- Test drawer opening and closing.
+- Test keyboard navigation and Escape behavior.
+- Verify focus restoration.
+- Verify background scroll locking.
+- Check that desktop navigation remains functional.
+- Report browser testing separately from static code inspection.
 
-## 10. Out of Scope
+Do not claim browser testing if it was not performed.
 
-- Backend APIs.
-- MongoDB integration.
-- JWT authentication.
-- Login and registration functionality.
-- Actual role-based backend authorization.
-- CRUD functionality.
-- Dashboard analytics.
-- Charts and data visualization.
-- Campaign management.
-- Contact and lead management.
-- Tasks and notifications.
+## Out of scope
 
-## 11. Completion Report
+- Login and registration implementation.
+- Backend authentication.
+- Route authorization.
+- Role permission enforcement.
+- New business modules.
+- Analytics and charts.
+- Error boundary implementation.
+- Full breadcrumb redesign.
+- New design system or UI redesign.
 
-After implementation, report:
-1. Files created and modified.
-2. Dependencies installed.
-3. Architecture implemented.
-4. Routes and navigation implemented.
-5. Role-aware navigation behavior.
-6. Commands executed.
-7. Test and build results.
-8. Any unresolved issues.
-9. Confirmation that no Git commit or push was performed.
+## Completion report
 
-STOP after completing Task 04. Wait for user review before starting another task.
+Provide:
+1. Files modified.
+2. Documentation correction made.
+3. Accessibility behavior implemented.
+4. Dependencies changed, if any.
+5. Build and test results.
+6. Remaining limitations.
+7. Confirmation that no commit, push, or deployment occurred.
+
+Stop after Task 04.1 and wait for review.

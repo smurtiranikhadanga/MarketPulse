@@ -23,6 +23,10 @@ The assessment requires the MERN application stack:
 
 The assessment also names Tailwind CSS or Bootstrap, Axios or Fetch, MongoDB Atlas or local MongoDB, and Multer where applicable. These are alternatives or conditional options, not selections. Additional libraries are allowed where required, while the primary architecture remains MERN. Versions and specific alternatives are not selected here.
 
+### Approved frontend foundation decisions
+
+For Task 04, the project owner selected React with JavaScript, Vite, Tailwind CSS, and React Router. The frontend uses a centralized route definition, a shared responsive application layout, and role-aware navigation configuration for the four assessment roles. Navigation visibility is presentation only and does not establish or replace backend authorization. The API client remains undecided; no API contract or authentication behavior is defined here. Axios and Recharts remain deferred.
+
 ## Confirmed product scope
 
 The assessment mandates these eight modules:
@@ -65,11 +69,11 @@ The demonstration ERP website, API endpoint examples, pages, dashboard metrics, 
 
 ## Proposals and unresolved decisions
 
-No detailed architectural choices have owner approval recorded here. Resolve the following only through assessment interpretation or an explicit owner decision:
+Resolve the following only through assessment interpretation or an explicit owner decision:
 
 - Detailed schemas, field definitions, indexes, validation, and relationship cardinalities.
-- Exact module boundaries and backend/frontend folder organization.
-- Specific UI framework, HTTP client, chart library, and MongoDB hosting option.
+- Exact module boundaries and backend folder organization.
+- HTTP client, chart library, and MongoDB hosting option.
 - Authentication/session handling details beyond the assessment's JWT and bcrypt requirements.
 - How visitor identities are simulated or associated in the demonstration.
 - Activity event metadata, duplicate detection mechanism, and scoring recalculation strategy.
