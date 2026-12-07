@@ -25,7 +25,7 @@ AI account summaries, an AI sales assistant, natural-language search, advanced i
 
 ## Repository status
 
-The repository contains the project documentation and frontend/backend directories. Application implementation status has not been established by the documentation reconciliation task; do not assume that any required feature is implemented. Review the repository and verify behavior before describing implementation status.
+The Git repository is initialized. Project documentation exists, and application implementation has not started. The `backend/` and `frontend/` directories contain placeholders only. The application has not been established as tested or deployed.
 
 ## Project context
 

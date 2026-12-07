@@ -1,5 +1,7 @@
 # MarketPulse — AI Development Guidelines
 
+These repository instructions apply to both Codex and Antigravity.
+
 ## Project identity
 
 MarketPulse is an educational B2B sales and marketing intelligence platform inspired by account-based marketing concepts. It connects target companies, contacts, leads, engagement activities, intent, campaigns, tasks, and analytics. It is not a generic CRM or a reproduction of Demandbase's commercial product.

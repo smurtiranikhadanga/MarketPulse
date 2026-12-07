@@ -18,7 +18,9 @@ The frontend will eventually support:
 
 The application must provide responsive layouts and consistent navigation.
 
-## 3. Approved Technology Stack
+## 3. Technology Selections
+
+The assessment confirms React.js, JavaScript, HTML5, CSS3, and React Router. This task proposes Vite and Tailwind CSS as task-specific selections; no project-owner approval for these selections is recorded, so they remain proposals rather than approved architecture decisions.
 
 - React.js
 - JavaScript
@@ -108,7 +110,7 @@ Do not create empty folders without a practical purpose.
 ## 6. Constraints
 
 - Follow the existing AGENTS.md instructions.
-- Respect the approved architecture.
+- Respect confirmed project requirements and any explicitly owner-approved decisions.
 - Use JavaScript, not TypeScript.
 - Do not introduce Redux or another state-management library.
 - Do not install Axios or Recharts in this task.
@@ -151,7 +153,7 @@ Update README.md with:
 - Production build command.
 - Actual frontend directory structure.
 
-Update ARCHITECTURE.md with approved frontend technology decisions where appropriate.
+Update ARCHITECTURE.md with frontend technology decisions only if they have been approved by the project owner; otherwise, keep them identified as proposals or unresolved choices.
 
 Do not modify unrelated documentation.
 

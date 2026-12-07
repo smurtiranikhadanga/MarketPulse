@@ -12,7 +12,7 @@ This document plans the user interface and workflows for MarketPulse before fron
 - **RECOMMENDATION:** usability guidance, not a requirement.
 - **UNRESOLVED — OWNER DECISION REQUIRED:** not determined by the assessment or approved project documentation.
 
-`PROJECT_DOCUMENTATION.md` is authoritative for assessment requirements. `DATABASE_DESIGN.md` is the owner-approved TASK 02 design baseline for this UI/UX plan; this document does not change it. Unresolved schema and business-rule decisions recorded in that baseline remain open and require project-owner approval before implementing the behavior affected by each decision.
+`PROJECT_DOCUMENTATION.md` is authoritative for assessment requirements. `DATABASE_DESIGN.md` is a design proposal pending project-owner approval; this UI/UX plan does not approve or change it. Its unresolved schema and business-rule decisions remain open and require project-owner approval before implementing the behavior affected by each decision.
 
 ## 2. UI design principles
 
@@ -380,4 +380,4 @@ These are conceptual data dependencies, not API endpoints or finalized payload c
 
 ## 13. Status and handoff
 
-This is a UI/UX planning document only and uses the owner-approved TASK 02 database design baseline. It preserves unresolved requirements and database decisions, which require approval before implementing affected behavior. No frontend/backend code, API contract, new collection, dependency, or implementation behavior is created or approved by this specification. TASK 03 remains awaiting project-owner review; frontend implementation is out of scope.
+This is a UI/UX planning document only and references the TASK 02 database design proposal, which is pending project-owner approval. It preserves unresolved requirements and database decisions, which require approval before implementing affected behavior. No frontend/backend code, API contract, new collection, dependency, or implementation behavior is created or approved by this specification. TASK 03 remains awaiting project-owner review; frontend implementation is out of scope.
