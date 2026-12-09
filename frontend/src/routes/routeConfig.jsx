@@ -1,4 +1,7 @@
 import { AppLayout } from '../layouts/AppLayout.jsx'
+import { DashboardPage } from '../pages/DashboardPage.jsx'
+import { CompaniesPage } from '../pages/CompaniesPage.jsx'
+import { CompanyDetailsPage } from '../pages/CompanyDetailsPage.jsx'
 import { FoundationPage } from '../pages/FoundationPage.jsx'
 import { NotFoundPage } from '../pages/NotFoundPage.jsx'
 
@@ -26,7 +29,13 @@ export const routeConfig = [
       ...destinations.map(({ path, title, description }) => ({
         path: path === '/' ? undefined : path.slice(1),
         index: path === '/',
-        element: <FoundationPage title={title} description={description} />,
+        element: path === '/'
+          ? <DashboardPage />
+          : path === '/companies'
+            ? <CompaniesPage />
+            : path === '/companies/:companyId'
+              ? <CompanyDetailsPage />
+              : <FoundationPage title={title} description={description} />,
       })),
       { path: '*', element: <NotFoundPage /> },
     ],

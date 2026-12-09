@@ -1,135 +1,48 @@
-# TASK 04.1 — Frontend Foundation Corrections
+﻿# MarketPulse — Task Tracker
 
-## Objective
+## Project Context
 
-Resolve the documentation inconsistency and improve the accessibility of the existing responsive mobile navigation drawer without changing the approved frontend architecture or expanding the project scope.
+MarketPulse is a MERN-based B2B account and sales intelligence platform for jewellery manufacturers, wholesalers, and retailers.
 
-## Context
+Refer to `project.md`, `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, and `UI_UX_SPECIFICATION.md` for the approved project context and requirements.
 
-Task 04 implemented the React frontend foundation using React, JavaScript, Vite, Tailwind CSS, and React Router.
+## Development Rules
 
-A static code review identified two issues that must be resolved before Task 04 approval.
+1. Follow `AGENTS.md` and the approved project documentation.
+2. Complete one task at a time.
+3. Every task must have its own detailed specification inside the `tasks/` directory.
+4. Read the active task specification before implementation.
+5. Do not introduce undocumented requirements or unnecessary dependencies.
+6. Do not use fabricated records or metrics.
+7. Preserve existing work and unrelated changes.
+8. Stop after completing the assigned task and wait for project-owner review.
+9. Do not commit, push, or deploy unless explicitly instructed.
 
-## Approved technology decisions
+## Task Status Tracker
 
-- React.js
-- JavaScript
-- Vite
-- Tailwind CSS
-- React Router
+| Task | Description | Status |
+|---|---|---|
+| Task 04 | Frontend Foundation | COMPLETED |
+| Task 04.1 | Frontend Accessibility Improvements | COMPLETED |
+| Task 05 | Dashboard UI | COMPLETED |
+| Task 06 | Companies Management UI | COMPLETED |
+| Task 07 | Contacts Management UI | SPECIFICATION PREPARATION |
+| Task 08 onward | Pending task definitions | NOT STARTED |
 
-Axios, Recharts, Redux, authentication, and backend integration remain outside this task.
+Preserve all other existing task entries and their actual statuses. Do not invent task completion statuses.
 
-## Requirements
+## Active Task
 
-### 1. Documentation consistency
+**Task 07 — Contacts Management UI**
 
-- Inspect `description.md` and `ARCHITECTURE.md`.
-- Correct the outdated approval statement in `description.md`.
-- Ensure the approved Vite and Tailwind decisions are consistent across the documentation.
-- Do not modify unrelated architectural decisions.
+Specification: `tasks/task-07-contacts-management-ui.md`
 
-### 2. Mobile navigation accessibility
+Current stage: Specification preparation only.
 
-Inspect the existing mobile drawer implementation in `frontend/src/layouts/AppLayout.jsx`.
+Implementation must begin only after project-owner approval.
 
-Implement the necessary accessibility behavior:
+## Task History
 
-- Appropriate dialog semantics for the open drawer.
-- Accessible name for the drawer.
-- Move focus into the drawer when opened.
-- Keep keyboard focus within the open drawer.
-- Close the drawer using Escape.
-- Restore focus to the menu trigger after closing.
-- Prevent background scrolling while the drawer is open.
-- Close the drawer when its backdrop is activated.
-- Provide an accessible close control.
-- Ensure keyboard users can operate the navigation.
+Detailed task requirements, implementation reports, verification results, and review decisions must remain in their respective files under `tasks/`.
 
-Use existing React and browser capabilities. Do not install an additional accessibility library.
-
-Preserve the current visual design and desktop navigation behavior.
-
-### 3. Accessibility improvement
-
-Add a skip-to-main-content link if it can be implemented cleanly within the existing layout.
-
-Do not redesign the breadcrumb or introduce new navigation patterns in this task.
-
-## Technical constraints
-
-- Follow `AGENTS.md`.
-- Inspect only relevant frontend and documentation files.
-- Preserve the existing component architecture.
-- Use JavaScript, not TypeScript.
-- Do not introduce unnecessary dependencies.
-- Do not modify backend files.
-- Do not implement authentication or authorization.
-- Do not create mock business data.
-- Do not redesign the frontend.
-- Do not commit, push, or deploy.
-
-## Expected files
-
-Primary:
-- `frontend/src/layouts/AppLayout.jsx`
-- `description.md`
-
-Potentially relevant:
-- Existing navigation components, only if required.
-- `frontend/src/styles/index.css`, only if required.
-- `ARCHITECTURE.md`, only if a documentation correction is necessary.
-
-Avoid modifying other files without a clear technical reason.
-
-## Acceptance criteria
-
-- Documentation consistently records Vite and Tailwind as approved.
-- Mobile drawer has appropriate accessible dialog semantics.
-- Keyboard focus moves into the drawer when opened.
-- Focus remains within the drawer while open.
-- Escape closes the drawer.
-- Focus returns to the menu trigger after closing.
-- Background scrolling is prevented while the drawer is open.
-- Backdrop and close button behavior work.
-- Skip link reaches the main content.
-- Existing desktop layout and navigation remain unchanged.
-- No unnecessary dependencies are added.
-
-## Testing requirements
-
-- Run the frontend production build.
-- Verify the development server starts.
-- Test drawer opening and closing.
-- Test keyboard navigation and Escape behavior.
-- Verify focus restoration.
-- Verify background scroll locking.
-- Check that desktop navigation remains functional.
-- Report browser testing separately from static code inspection.
-
-Do not claim browser testing if it was not performed.
-
-## Out of scope
-
-- Login and registration implementation.
-- Backend authentication.
-- Route authorization.
-- Role permission enforcement.
-- New business modules.
-- Analytics and charts.
-- Error boundary implementation.
-- Full breadcrumb redesign.
-- New design system or UI redesign.
-
-## Completion report
-
-Provide:
-1. Files modified.
-2. Documentation correction made.
-3. Accessibility behavior implemented.
-4. Dependencies changed, if any.
-5. Build and test results.
-6. Remaining limitations.
-7. Confirmation that no commit, push, or deployment occurred.
-
-Stop after Task 04.1 and wait for review.
+Do not accumulate completed task implementation reports in this master file.

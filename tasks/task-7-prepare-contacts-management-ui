@@ -1,0 +1,76 @@
+# Task 07 — Prepare Contacts Management UI
+
+## Objective
+Prepare the next frontend implementation task for the MarketPulse Contacts Management module.
+
+Task 06 (Companies Management UI) has been approved by the project owner. Update its status to COMPLETED in the master tracker and prepare Task 07.
+
+## Step 1: Update project tracking
+- Update `description.md` to mark Task 06 as COMPLETED.
+- Preserve its implementation and review history.
+- Do not modify previous task records unnecessarily.
+
+## Step 2: Inspect existing project context
+Read:
+- `AGENTS.md`
+- `README.md`
+- `ARCHITECTURE.md`
+- `DATABASE_DESIGN.md`
+- `UI_UX_SPECIFICATION.md`
+- `project.md`
+- `description.md`
+
+Inspect only the relevant existing Contacts-related frontend files, routes, components, styles, and tests.
+
+## Step 3: Inspect before defining scope
+Determine:
+- Whether Contacts pages or components already exist.
+- Whether a Contacts route is already configured.
+- Whether contact-related fields and relationships are documented.
+- Whether existing Companies components can be reused.
+- What data contract is supported by approved project documentation.
+- What uncommitted changes must be preserved.
+
+Do not assume a contact schema or invent fields.
+
+## Step 4: Prepare Task 07 specification
+
+Create `tasks/task-07-contacts-management-ui.md`.
+
+The specification should define:
+- Objective and scope.
+- Contact listing requirements.
+- Search and filtering requirements supported by the documented data.
+- Company association display.
+- Contact profile/detail requirements if supported by the existing application routes and project documentation.
+- Loading, empty, no-results, error, and unavailable states.
+- Responsive and accessible UI requirements.
+- Existing components to reuse.
+- Expected files.
+- Acceptance criteria.
+- Tests and build verification.
+- Documentation updates.
+- Explicit out-of-scope items.
+
+Keep this task frontend-only. Do not connect backend APIs or MongoDB.
+
+## Restrictions
+- Do not implement Task 07 yet.
+- Do not create sample contact records.
+- Do not add dependencies.
+- Do not modify unrelated modules.
+- Preserve all existing uncommitted changes.
+- Do not commit, push, or deploy.
+- Do not mark Task 07 as IN PROGRESS until implementation begins.
+
+## Final report
+Report:
+1. Task 06 tracker update.
+2. Existing Contacts implementation found.
+3. Relevant existing routes and files.
+4. Proposed Task 07 scope.
+5. Data-contract sources.
+6. Created task specification.
+7. Git status and preserved uncommitted changes.
+
+Stop and wait for project-owner review.
