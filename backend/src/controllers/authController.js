@@ -1,7 +1,13 @@
 import crypto from 'node:crypto'
 import { env } from '../config/env.js'
 import { ROLES } from '../constants/enums.js'
-import { clearAuthCookies, setAuthCookies, signAuthToken } from '../middleware/auth.js'
+import {
+  clearAuthCookies,
+  extractTokenFromRequest,
+  setAuthCookies,
+  signAuthToken,
+  verifyTokenAndLoadUser,
+} from '../middleware/auth.js'
 import { setCsrfCookie } from '../middleware/csrf.js'
 import { User } from '../models/User.js'
 import {
@@ -15,6 +21,27 @@ import { hashPassword, validatePasswordStrength, verifyPassword } from '../utils
 import { assertRequiredString, validateOptionalEmail } from '../validators/common.js'
 
 const OAUTH_STATE_COOKIE = 'mp_oauth_state'
+const OAUTH_REDIRECT_COOKIE = 'mp_oauth_redirect'
+
+export function sanitizeRedirectPath(rawPath, fallback = '/dashboard') {
+  if (typeof rawPath !== 'string') return fallback
+  const trimmed = rawPath.trim()
+  if (!trimmed || !trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
+    return fallback
+  }
+  if (/[\r\n\\]/.test(trimmed)) {
+    return fallback
+  }
+  try {
+    const parsed = new URL(trimmed, 'http://marketpulse.local')
+    if (parsed.origin !== 'http://marketpulse.local') {
+      return fallback
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`
+  } catch {
+    return fallback
+  }
+}
 
 export const getCsrfToken = asyncHandler(async (req, res) => {
   const existing = req.cookies?.[env.csrfCookieName]
@@ -110,17 +137,21 @@ export const googleLogin = asyncHandler(async (req, res) => {
   })
 })
 
-export const startGoogleOAuthRedirect = asyncHandler(async (_req, res) => {
+export const startGoogleOAuthRedirect = asyncHandler(async (req, res) => {
   const state = crypto.randomBytes(24).toString('hex')
+  const redirectTo = sanitizeRedirectPath(req.query.redirectTo ?? req.query.next)
   const url = buildGoogleOAuthUrl(state)
 
-  res.cookie(OAUTH_STATE_COOKIE, state, {
+  const cookieOptions = {
     httpOnly: true,
     sameSite: 'lax',
     secure: env.isProduction,
     path: '/',
     maxAge: 10 * 60 * 1000,
-  })
+  }
+
+  res.cookie(OAUTH_STATE_COOKIE, state, cookieOptions)
+  res.cookie(OAUTH_REDIRECT_COOKIE, redirectTo, cookieOptions)
 
   return res.redirect(url)
 })
@@ -128,7 +159,17 @@ export const startGoogleOAuthRedirect = asyncHandler(async (_req, res) => {
 export const handleGoogleOAuthCallback = asyncHandler(async (req, res) => {
   const { code, state, error: oauthError } = req.query
   const expectedState = req.cookies?.[OAUTH_STATE_COOKIE]
-  res.clearCookie(OAUTH_STATE_COOKIE, { path: '/' })
+  const rawRedirect = req.cookies?.[OAUTH_REDIRECT_COOKIE]
+  const redirectPath = sanitizeRedirectPath(rawRedirect)
+
+  const clearOptions = {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.isProduction,
+    path: '/',
+  }
+  res.clearCookie(OAUTH_STATE_COOKIE, clearOptions)
+  res.clearCookie(OAUTH_REDIRECT_COOKIE, clearOptions)
 
   if (oauthError) {
     return res.redirect(`${env.clientOrigin}/login?error=google_access_denied`)
@@ -138,18 +179,34 @@ export const handleGoogleOAuthCallback = asyncHandler(async (req, res) => {
     throw new AppError('Invalid OAuth state parameter.', 400)
   }
 
-  const idToken = await exchangeGoogleCodeForIdToken(code)
-  const verifier = req.app.get('googleTokenVerifier')
-  const user = await authenticateWithGoogleIdToken(idToken, verifier)
+  let user
+  try {
+    const codeExchanger = req.app.get('googleCodeExchanger') || exchangeGoogleCodeForIdToken
+    const idToken = await codeExchanger(code)
+    const verifier = req.app.get('googleTokenVerifier')
+    user = await authenticateWithGoogleIdToken(idToken, verifier)
+  } catch (err) {
+    const codeParam = err?.statusCode === 403 ? 'account_inactive' : 'google_auth_failed'
+    return res.redirect(`${env.clientOrigin}/login?error=${codeParam}`)
+  }
 
   const token = signAuthToken(user)
   setAuthCookies(res, token)
 
-  return res.redirect(`${env.clientOrigin}/dashboard`)
+  return res.redirect(`${env.clientOrigin}${redirectPath}`)
 })
 
 export const logout = asyncHandler(async (req, res) => {
-  await User.findByIdAndUpdate(req.user._id, { $inc: { tokenVersion: 1 } })
+  const token = extractTokenFromRequest(req)
+  if (token) {
+    try {
+      const user = await verifyTokenAndLoadUser(token)
+      await User.findByIdAndUpdate(user._id, { $inc: { tokenVersion: 1 } })
+    } catch {
+      // Logout remains safe and idempotent for expired, revoked, or invalid tokens
+    }
+  }
+
   clearAuthCookies(res)
   return sendSuccess(res, { message: 'Signed out successfully.' })
 })

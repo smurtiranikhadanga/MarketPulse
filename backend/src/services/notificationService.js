@@ -29,12 +29,23 @@ export async function createAndEmitNotification({
 }
 
 export async function notifyHighIntentStakeholders(company) {
+  let teamManagerId = null
+  if (company.assignedSalesRepId) {
+    const rep = await User.findById(company.assignedSalesRepId).select('managerId').lean()
+    teamManagerId = rep?.managerId || null
+  }
+
+  const orConditions = [{ role: ROLES.ADMIN }]
+  if (teamManagerId) {
+    orConditions.push({ _id: teamManagerId, role: ROLES.SALES_MANAGER })
+  }
+  if (company.assignedSalesRepId) {
+    orConditions.push({ _id: company.assignedSalesRepId })
+  }
+
   const recipients = await User.find({
     isActive: true,
-    $or: [
-      { role: { $in: [ROLES.ADMIN, ROLES.SALES_MANAGER] } },
-      ...(company.assignedSalesRepId ? [{ _id: company.assignedSalesRepId }] : []),
-    ],
+    $or: orConditions,
   }).select('_id')
 
   const uniqueUserIds = [...new Set(recipients.map((user) => String(user._id)))]

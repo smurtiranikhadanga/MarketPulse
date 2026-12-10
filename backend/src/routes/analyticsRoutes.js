@@ -1,7 +1,7 @@
 import { Router } from 'express'
-import { ROLES } from '../constants/enums.js'
 import { getDashboardAnalyticsHandler } from '../controllers/analyticsController.js'
-import { authenticate, authorize } from '../middleware/auth.js'
+import { authenticate } from '../middleware/auth.js'
+import { PERMISSIONS, requirePermission } from '../services/authorizationService.js'
 
 const router = Router()
 
@@ -9,7 +9,7 @@ router.use(authenticate)
 
 router.get(
   '/dashboard',
-  authorize(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE, ROLES.MARKETING_MANAGER),
+  requirePermission(PERMISSIONS.ANALYTICS_DASHBOARD),
   getDashboardAnalyticsHandler,
 )
 

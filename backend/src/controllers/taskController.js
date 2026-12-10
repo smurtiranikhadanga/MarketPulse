@@ -3,16 +3,35 @@ import { Company } from '../models/Company.js'
 import { Lead } from '../models/Lead.js'
 import { Task } from '../models/Task.js'
 import { User } from '../models/User.js'
+import {
+  PERMISSIONS,
+  assertCompanyAccess,
+  assertLeadAccess,
+  assertPermission,
+  assertTaskAccess,
+  getSalesManagerTeamContext,
+} from '../services/authorizationService.js'
 import { notifyIfTaskDueSoon, serializeTask } from '../services/taskService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
 import { assertRequiredString, assertValidObjectId, parsePagination } from '../validators/common.js'
 
-async function validateTaskAssociations({ assignedToUserId, companyId, leadId }) {
+function isAllowedTaskAssigneeForManager(userId, managerId, teamContext) {
+  return String(userId) === String(managerId) || Boolean(teamContext?.teamRepIdSet.has(String(userId)))
+}
+
+async function validateTaskAssociations({ assignedToUserId, companyId, leadId }, actor = null, teamContext = null) {
   assertValidObjectId(assignedToUserId, 'assignedToUserId')
-  const assignee = await User.findById(assignedToUserId).select('role isActive')
+  const assignee = await User.findById(assignedToUserId).select('role isActive managerId')
   if (!assignee || !assignee.isActive) {
     throw new AppError('Task assignee must be an active user.', 400)
+  }
+
+  if (actor?.role === ROLES.SALES_REPRESENTATIVE && String(assignee._id) !== String(actor._id)) {
+    throw new AppError('Sales Representatives cannot assign tasks to other users.', 403)
+  }
+  if (actor?.role === ROLES.SALES_MANAGER && !isAllowedTaskAssigneeForManager(assignee._id, actor._id, teamContext)) {
+    throw new AppError('Sales Managers can only assign tasks to themselves or Sales Representatives on their team.', 403)
   }
 
   let resolvedCompanyId = companyId ? assertValidObjectId(companyId, 'companyId') : null
@@ -23,16 +42,32 @@ async function validateTaskAssociations({ assignedToUserId, companyId, leadId })
   }
 
   if (resolvedCompanyId) {
-    const companyExists = await Company.exists({ _id: resolvedCompanyId })
-    if (!companyExists) {
+    const company = await Company.findById(resolvedCompanyId).select('assignedSalesRepId')
+    if (!company) {
       throw new AppError('Referenced company not found.', 404)
+    }
+    if (actor) {
+      assertCompanyAccess(
+        company,
+        actor,
+        teamContext,
+        'You do not have permission to associate tasks with this company.',
+      )
     }
   }
 
   if (resolvedLeadId) {
-    const lead = await Lead.findById(resolvedLeadId).select('companyId')
+    const lead = await Lead.findById(resolvedLeadId).select('companyId assignedToUserId')
     if (!lead) {
       throw new AppError('Referenced lead not found.', 404)
+    }
+    if (actor) {
+      assertLeadAccess(
+        lead,
+        actor,
+        teamContext,
+        'You do not have permission to associate tasks with this lead.',
+      )
     }
     if (resolvedCompanyId && String(lead.companyId) !== String(resolvedCompanyId)) {
       throw new AppError('Lead must belong to the selected company.', 400)
@@ -46,17 +81,39 @@ async function validateTaskAssociations({ assignedToUserId, companyId, leadId })
 }
 
 export const listTasks = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.TASKS_READ)
+
   const now = new Date()
   const filter = {}
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
 
   if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
+    if (req.query.assignedToUserId && String(req.query.assignedToUserId) !== String(req.user._id)) {
+      throw new AppError('You can only view tasks assigned to you.', 403)
+    }
     filter.assignedToUserId = req.user._id
+  } else if (req.user.role === ROLES.SALES_MANAGER) {
+    const allowedIds = [...teamContext.teamRepIds, req.user._id]
+    filter.assignedToUserId = { $in: allowedIds }
+    if (req.query.assignedToUserId) {
+      const requestedAssignee = assertValidObjectId(req.query.assignedToUserId, 'assignedToUserId')
+      if (!isAllowedTaskAssigneeForManager(requestedAssignee, req.user._id, teamContext)) {
+        throw new AppError('You can only view tasks for yourself or Sales Representatives on your team.', 403)
+      }
+      filter.assignedToUserId = requestedAssignee
+    }
   } else if (req.query.assignedToUserId) {
     filter.assignedToUserId = assertValidObjectId(req.query.assignedToUserId, 'assignedToUserId')
   }
 
   if (req.query.companyId) {
-    filter.companyId = assertValidObjectId(req.query.companyId, 'companyId')
+    const requestedCompanyId = assertValidObjectId(req.query.companyId, 'companyId')
+    if (req.user.role === ROLES.SALES_MANAGER && !teamContext.teamCompanyIdSet.has(String(requestedCompanyId))) {
+      throw new AppError('You do not have access to tasks for this company.', 403)
+    }
+    filter.companyId = requestedCompanyId
   }
   if (req.query.leadId) {
     filter.leadId = assertValidObjectId(req.query.leadId, 'leadId')
@@ -97,6 +154,8 @@ export const listTasks = asyncHandler(async (req, res) => {
 })
 
 export const createTask = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.TASKS_WRITE)
+
   const title = assertRequiredString(req.body.title, 'Task title')
   const dueAt = new Date(req.body.dueAt)
   if (!req.body.dueAt || Number.isNaN(dueAt.getTime())) {
@@ -111,15 +170,27 @@ export const createTask = asyncHandler(async (req, res) => {
     )
   }
 
+  if (
+    req.user.role === ROLES.SALES_REPRESENTATIVE
+    && req.body.assignedToUserId
+    && String(req.body.assignedToUserId) !== String(req.user._id)
+  ) {
+    throw new AppError('Sales Representatives cannot assign tasks to other users.', 403)
+  }
+
   const assigneeId = req.user.role === ROLES.SALES_REPRESENTATIVE
     ? req.user._id
     : (req.body.assignedToUserId || req.user._id)
+
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
 
   const refs = await validateTaskAssociations({
     assignedToUserId: assigneeId,
     companyId: req.body.companyId,
     leadId: req.body.leadId,
-  })
+  }, req.user, teamContext)
 
   const task = await Task.create({
     title,
@@ -147,18 +218,18 @@ export const createTask = asyncHandler(async (req, res) => {
 })
 
 export const updateTask = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.TASKS_WRITE)
+
   const taskId = assertValidObjectId(req.params.id, 'task ID')
   const task = await Task.findById(taskId)
   if (!task) {
     throw new AppError('Task not found.', 404)
   }
 
-  if (
-    req.user.role === ROLES.SALES_REPRESENTATIVE
-    && String(task.assignedToUserId) !== String(req.user._id)
-  ) {
-    throw new AppError('You can only update tasks assigned to you.', 403)
-  }
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
+  assertTaskAccess(task, req.user, teamContext, 'You do not have permission to update this task.')
 
   if (req.body.title !== undefined) {
     task.title = assertRequiredString(req.body.title, 'Task title')
@@ -187,11 +258,12 @@ export const updateTask = asyncHandler(async (req, res) => {
     if (req.user.role === ROLES.SALES_REPRESENTATIVE && String(req.body.assignedToUserId) !== String(req.user._id)) {
       throw new AppError('Sales Representatives cannot reassign tasks to other users.', 403)
     }
+    assertPermission(req.user, PERMISSIONS.TASKS_ASSIGN, 'You do not have permission to reassign tasks.')
     const refs = await validateTaskAssociations({
       assignedToUserId: req.body.assignedToUserId,
       companyId: task.companyId,
       leadId: task.leadId,
-    })
+    }, req.user, teamContext)
     task.assignedToUserId = refs.assignedToUserId
   }
 
@@ -210,19 +282,20 @@ export const updateTask = asyncHandler(async (req, res) => {
 })
 
 export const deleteTask = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.TASKS_WRITE)
+
   const taskId = assertValidObjectId(req.params.id, 'task ID')
   const task = await Task.findById(taskId)
   if (!task) {
     throw new AppError('Task not found.', 404)
   }
 
-  if (
-    req.user.role === ROLES.SALES_REPRESENTATIVE
-    && String(task.createdByUserId) !== String(req.user._id)
-    && String(task.assignedToUserId) !== String(req.user._id)
-  ) {
-    throw new AppError('You do not have permission to delete this task.', 403)
-  }
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
+  assertTaskAccess(task, req.user, teamContext, 'You do not have permission to delete this task.', {
+    requireCreatorForRepDelete: true,
+  })
 
   await Task.findByIdAndDelete(taskId)
   return sendSuccess(res, { message: 'Task deleted successfully.' })

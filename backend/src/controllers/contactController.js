@@ -2,6 +2,13 @@ import { ROLES } from '../constants/enums.js'
 import { Company } from '../models/Company.js'
 import { Contact } from '../models/Contact.js'
 import { Lead } from '../models/Lead.js'
+import {
+  PERMISSIONS,
+  assertCompanyAccess,
+  assertPermission,
+  getSalesManagerTeamContext,
+  getSalesRepCompanyContext,
+} from '../services/authorizationService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
 import {
@@ -13,30 +20,47 @@ import {
   validateOptionalEmail,
 } from '../validators/common.js'
 
-async function assertCompanyExistsAndAllowed(companyId, user) {
+async function getScopeContextForUser(user) {
+  if (user.role === ROLES.SALES_MANAGER) {
+    return getSalesManagerTeamContext(user._id)
+  }
+  if (user.role === ROLES.SALES_REPRESENTATIVE) {
+    return getSalesRepCompanyContext(user._id)
+  }
+  return null
+}
+
+async function assertCompanyExistsAndAllowed(companyId, user, scopeContext) {
   assertValidObjectId(companyId, 'companyId')
   const company = await Company.findById(companyId).select('assignedSalesRepId companyName')
   if (!company) {
     throw new AppError('Referenced company not found.', 404)
   }
-  if (user.role === ROLES.SALES_REPRESENTATIVE && String(company.assignedSalesRepId) !== String(user._id)) {
-    throw new AppError('You do not have access to contacts for this company.', 403)
-  }
+  assertCompanyAccess(
+    company,
+    user,
+    scopeContext,
+    'You do not have access to contacts for this company.',
+  )
   return company
 }
 
 export const listContacts = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CONTACTS_READ)
+
   const filter = {}
+  const scopeContext = await getScopeContextForUser(req.user)
 
   if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
-    const assignedCompanies = await Company.find({ assignedSalesRepId: req.user._id }).select('_id').lean()
-    filter.companyId = { $in: assignedCompanies.map((c) => c._id) }
+    filter.companyId = { $in: scopeContext.companyIds }
+  } else if (req.user.role === ROLES.SALES_MANAGER) {
+    filter.companyId = { $in: scopeContext.teamCompanyIds }
   }
 
   if (req.query.companyId) {
     assertValidObjectId(req.query.companyId, 'companyId')
-    if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
-      await assertCompanyExistsAndAllowed(req.query.companyId, req.user)
+    if (req.user.role !== ROLES.ADMIN) {
+      await assertCompanyExistsAndAllowed(req.query.companyId, req.user, scopeContext)
     }
     filter.companyId = req.query.companyId
   }
@@ -71,9 +95,12 @@ export const listContacts = asyncHandler(async (req, res) => {
 })
 
 export const createContact = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CONTACTS_WRITE)
+
+  const scopeContext = await getScopeContextForUser(req.user)
   const firstName = assertRequiredString(req.body.firstName, 'First name')
   const lastName = assertRequiredString(req.body.lastName, 'Last name')
-  const company = await assertCompanyExistsAndAllowed(req.body.companyId, req.user)
+  const company = await assertCompanyExistsAndAllowed(req.body.companyId, req.user, scopeContext)
 
   const email = validateOptionalEmail(req.body.email, 'Email')
   const phone = parseOptionalString(req.body.phone)
@@ -103,33 +130,39 @@ export const createContact = asyncHandler(async (req, res) => {
 })
 
 export const getContact = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CONTACTS_READ)
+
   const contactId = assertValidObjectId(req.params.id, 'contact ID')
   const contact = await Contact.findById(contactId).populate('companyId', 'companyName assignedSalesRepId').lean()
   if (!contact) {
     throw new AppError('Contact not found.', 404)
   }
 
-  if (
-    req.user.role === ROLES.SALES_REPRESENTATIVE
-    && String(contact.companyId?.assignedSalesRepId) !== String(req.user._id)
-  ) {
-    throw new AppError('You do not have access to this contact.', 403)
-  }
+  const scopeContext = await getScopeContextForUser(req.user)
+  assertCompanyAccess(
+    { assignedSalesRepId: contact.companyId?.assignedSalesRepId },
+    req.user,
+    scopeContext,
+    'You do not have access to this contact.',
+  )
 
   return sendSuccess(res, { data: { contact } })
 })
 
 export const updateContact = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CONTACTS_WRITE)
+
   const contactId = assertValidObjectId(req.params.id, 'contact ID')
   const contact = await Contact.findById(contactId)
   if (!contact) {
     throw new AppError('Contact not found.', 404)
   }
 
-  await assertCompanyExistsAndAllowed(contact.companyId, req.user)
+  const scopeContext = await getScopeContextForUser(req.user)
+  await assertCompanyExistsAndAllowed(contact.companyId, req.user, scopeContext)
 
   if (req.body.companyId !== undefined && String(req.body.companyId) !== String(contact.companyId)) {
-    const newCompany = await assertCompanyExistsAndAllowed(req.body.companyId, req.user)
+    const newCompany = await assertCompanyExistsAndAllowed(req.body.companyId, req.user, scopeContext)
     contact.companyId = newCompany._id
   }
 
@@ -158,13 +191,16 @@ export const updateContact = asyncHandler(async (req, res) => {
 })
 
 export const deleteContact = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CONTACTS_DELETE)
+
   const contactId = assertValidObjectId(req.params.id, 'contact ID')
   const contact = await Contact.findById(contactId)
   if (!contact) {
     throw new AppError('Contact not found.', 404)
   }
 
-  await assertCompanyExistsAndAllowed(contact.companyId, req.user)
+  const scopeContext = await getScopeContextForUser(req.user)
+  await assertCompanyExistsAndAllowed(contact.companyId, req.user, scopeContext)
 
   const linkedLead = await Lead.exists({ contactId })
   if (linkedLead) {

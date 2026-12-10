@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { apiClient, ensureCsrfToken, setClientCsrfToken } from '../api/client.js'
+import { apiClient, clearClientCsrfToken, ensureCsrfToken, setClientCsrfToken } from '../api/client.js'
 
 const AuthContext = createContext(null)
 
@@ -43,7 +43,10 @@ export function AuthProvider({ children }) {
   }, [refreshUser])
 
   useEffect(() => {
-    const handleUnauthorized = () => setUser(null)
+    const handleUnauthorized = () => {
+      clearClientCsrfToken()
+      setUser(null)
+    }
     window.addEventListener('marketpulse:unauthorized', handleUnauthorized)
     return () => window.removeEventListener('marketpulse:unauthorized', handleUnauthorized)
   }, [])
@@ -76,6 +79,7 @@ export function AuthProvider({ children }) {
     try {
       await apiClient.post('/auth/logout')
     } finally {
+      clearClientCsrfToken()
       setUser(null)
     }
   }, [])

@@ -1,4 +1,5 @@
 import { Notification } from '../models/Notification.js'
+import { assertNotificationOwner } from '../services/authorizationService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
 import { assertValidObjectId, parsePagination } from '../validators/common.js'
@@ -36,9 +37,7 @@ export const markNotificationRead = asyncHandler(async (req, res) => {
     throw new AppError('Notification not found.', 404)
   }
 
-  if (String(notification.userId) !== String(req.user._id)) {
-    throw new AppError('You cannot modify another user’s notification.', 403)
-  }
+  assertNotificationOwner(notification, req.user)
 
   if (!notification.readAt) {
     notification.readAt = new Date()

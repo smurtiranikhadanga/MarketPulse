@@ -1,12 +1,13 @@
 import { Router } from 'express'
 import rateLimit from 'express-rate-limit'
-import { ROLES } from '../constants/enums.js'
+import { env } from '../config/env.js'
 import {
   associateVisitorWithCompany,
   listActivities,
   recordActivityHandler,
 } from '../controllers/activityController.js'
-import { authenticate, authenticateOrDemoKey, authorize } from '../middleware/auth.js'
+import { authenticate, authenticateOrDemoKey } from '../middleware/auth.js'
+import { PERMISSIONS, requirePermission } from '../services/authorizationService.js'
 
 const router = Router()
 
@@ -15,6 +16,7 @@ const trackingLimiter = rateLimit({
   limit: 120,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
+  skip: () => env.isTest,
   message: { success: false, message: 'Too many activity events. Please slow down.' },
 })
 
@@ -24,13 +26,13 @@ router.post('/', trackingLimiter, authenticateOrDemoKey, recordActivityHandler)
 router.get(
   '/',
   authenticate,
-  authorize(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE, ROLES.MARKETING_MANAGER),
+  requirePermission(PERMISSIONS.ACTIVITIES_READ),
   listActivities,
 )
 router.post(
   '/associate-visitor',
   authenticate,
-  authorize(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE),
+  requirePermission(PERMISSIONS.ACTIVITIES_ASSOCIATE_VISITOR),
   associateVisitorWithCompany,
 )
 

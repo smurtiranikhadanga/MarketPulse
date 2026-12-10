@@ -1,5 +1,4 @@
 import { Router } from 'express'
-import { ROLES } from '../constants/enums.js'
 import {
   addLeadNote,
   createLead,
@@ -7,18 +6,18 @@ import {
   listLeads,
   updateLead,
 } from '../controllers/leadController.js'
-import { authenticate, authorize } from '../middleware/auth.js'
+import { authenticate } from '../middleware/auth.js'
+import { PERMISSIONS, requirePermission } from '../services/authorizationService.js'
 
 const router = Router()
 
 router.use(authenticate)
-router.use(authorize(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE))
 
-router.get('/', listLeads)
-router.post('/', createLead)
-router.get('/:id', getLead)
-router.put('/:id', updateLead)
-router.patch('/:id', updateLead)
-router.post('/:id/notes', addLeadNote)
+router.get('/', requirePermission(PERMISSIONS.LEADS_READ), listLeads)
+router.post('/', requirePermission(PERMISSIONS.LEADS_WRITE), createLead)
+router.get('/:id', requirePermission(PERMISSIONS.LEADS_READ), getLead)
+router.put('/:id', requirePermission(PERMISSIONS.LEADS_WRITE), updateLead)
+router.patch('/:id', requirePermission(PERMISSIONS.LEADS_WRITE), updateLead)
+router.post('/:id/notes', requirePermission(PERMISSIONS.LEADS_WRITE), addLeadNote)
 
 export { router as leadRouter }

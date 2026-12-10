@@ -8,7 +8,14 @@ export function LoginPage() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const redirectTo = location.state?.from || '/dashboard'
+  const rawFrom = location.state?.from
+  const redirectTo = typeof rawFrom === 'string'
+    && rawFrom.startsWith('/')
+    && !rawFrom.startsWith('//')
+    && !rawFrom.startsWith('/\\')
+    && !/[\r\n\\]/.test(rawFrom)
+    ? rawFrom
+    : '/dashboard'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -17,9 +24,14 @@ export function LoginPage() {
 
   const queryParams = new URLSearchParams(location.search)
   const oauthError = queryParams.get('error')
+  const oauthErrorMessage = oauthError === 'account_inactive'
+    ? 'Account is deactivated. Contact an administrator.'
+    : oauthError
+      ? 'Google sign-in failed or was cancelled.'
+      : ''
 
   if (user) {
-    return <Navigate to="/dashboard" replace />
+    return <Navigate to={redirectTo} replace />
   }
 
   async function handleSubmit(event) {
@@ -57,9 +69,9 @@ export function LoginPage() {
           <p className="mt-1.5 text-sm text-slate-400">Sign in to access your MarketPulse workspace</p>
         </div>
 
-        {(error || oauthError) && (
+        {(error || oauthErrorMessage) && (
           <div role="alert" className="mt-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200">
-            {error || 'Google sign-in was cancelled or denied.'}
+            {error || oauthErrorMessage}
           </div>
         )}
 

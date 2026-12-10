@@ -71,14 +71,37 @@ export async function authenticateWithGoogleIdToken(idToken, verifier = defaultG
     throw new AppError('Google account must have a verified email address.', 401)
   }
 
+  if (
+    payload.iss !== undefined
+    && !['accounts.google.com', 'https://accounts.google.com'].includes(payload.iss)
+  ) {
+    throw new AppError('Invalid Google token issuer.', 401)
+  }
+
+  if (payload.aud !== undefined && env.googleClientId) {
+    const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud]
+    if (!audiences.includes(env.googleClientId)) {
+      throw new AppError('Google token audience mismatch.', 401)
+    }
+  }
+
+  if (payload.exp !== undefined && (!Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now())) {
+    throw new AppError('Google identity token has expired.', 401)
+  }
+
   const normalizedEmail = payload.email.trim().toLowerCase()
-  let user = await User.findOne({
-    $or: [{ googleSub: payload.sub }, { email: normalizedEmail }],
-  }).select('+tokenVersion')
+  let user = await User.findOne({ googleSub: payload.sub }).select('+tokenVersion')
+  if (!user) {
+    user = await User.findOne({ email: normalizedEmail }).select('+tokenVersion')
+  }
 
   if (user) {
     if (!user.isActive) {
       throw new AppError('Account is deactivated. Contact an administrator.', 403)
+    }
+
+    if (user.googleSub && user.googleSub !== payload.sub) {
+      throw new AppError('Google account identity does not match the linked account.', 409)
     }
 
     let changed = false

@@ -32,8 +32,12 @@ export function csrfProtection(req, _res, next) {
     return next()
   }
 
-  // Allow demo ERP event ingestion authenticated via tracking key without browser session cookie
-  if (req.path === '/api/activities/track' && req.headers['x-demo-tracking-key']) {
+  // Allow demo ERP event ingestion only when authenticated via the configured tracking key
+  if (
+    req.path === '/api/activities/track'
+    && env.demoTrackingKey
+    && req.headers['x-demo-tracking-key'] === env.demoTrackingKey
+  ) {
     return next()
   }
 

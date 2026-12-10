@@ -1,4 +1,4 @@
-﻿# MarketPulse — Task Tracker
+# MarketPulse — Task Tracker
 
 ## Project Context
 
@@ -34,7 +34,8 @@ Refer to `project.md`, `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, and `UI_UX_SPECI
 | Task 09 | Buying Intent Scoring (Intent Intelligence) | IMPLEMENTED — OWNER REVIEW PENDING | [Task 09](tasks/task-09-buying-intent-scoring.md) |
 | Task 10 | Landing Page and Authentication Screens | IMPLEMENTED — OWNER REVIEW PENDING | [Task 10](tasks/task-10-landing-and-auth-ui.md) |
 | Task 11 | Approved Decisions and Backend Audit | AUDIT COMPLETE — OWNER REVIEW PENDING | [Task 11](tasks/task-11-backend-audit-and-approved-decisions.md) |
-| Task 12A | Authentication, Admin Bootstrap & Tests | IMPLEMENTED — OWNER REVIEW PENDING | [Task 12A](tasks/task-12a-authentication-and-admin-bootstrap.md) |
+| Task 12A | Authentication, Admin Bootstrap & Auth Cleanup (12A / 12A.1 / 12A.2) | IMPLEMENTED — OWNER REVIEW PENDING | [Task 12A](tasks/task-12a-authentication-and-admin-bootstrap.md) |
+| Task 12B | Backend RBAC and Record-Level Authorization (12B.1 Foundation + 12B Enforcement) | IMPLEMENTED — OWNER REVIEW PENDING | [Task 12B](tasks/task-12b-rbac-foundation.md) |
 
 Task 09's high-level identity and scope were explicitly supplied by the project owner; detailed data and presentation decisions remain documented in its specification for review. Task 10's scope and session transport were explicitly supplied by the project owner and are documented in its task specification. Task 11 records the five owner-approved baseline backend decisions and the existing backend audit.
 
@@ -42,11 +43,11 @@ Preserve all other existing task entries and their actual statuses. Do not inven
 
 ## Active Task
 
-**Task 12A — Authentication, Admin Bootstrap & Tests**
+**Task 12B — Backend RBAC and Record-Level Authorization**
 
-Specification file: [tasks/task-12a-authentication-and-admin-bootstrap.md](tasks/task-12a-authentication-and-admin-bootstrap.md)
+Specification file: [tasks/task-12b-rbac-foundation.md](tasks/task-12b-rbac-foundation.md)
 
-Current stage: Implemented and verified with isolated `auth.test.js` integration tests (`npm test` passing); awaiting project-owner review before starting Task 12B. Task 08, Task 09, Task 10, and Task 11 remain pending owner review.
+Current stage: Centralized RBAC (`authorizationService.js`), route/controller enforcement across all business modules, scoped analytics/notifications, and `rbac.test.js` integration tests implemented and verified (`43/43` backend tests and all backend syntax checks passing); awaiting project-owner review. Task 08, Task 09, Task 10, Task 11, and Task 12A remain pending owner review.
 
 ## Task History
 

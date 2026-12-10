@@ -1,5 +1,4 @@
 import { Router } from 'express'
-import { ROLES } from '../constants/enums.js'
 import {
   addCampaignAccounts,
   createCampaign,
@@ -9,19 +8,20 @@ import {
   removeCampaignAccount,
   updateCampaign,
 } from '../controllers/campaignController.js'
-import { authenticate, authorize } from '../middleware/auth.js'
+import { authenticate } from '../middleware/auth.js'
+import { PERMISSIONS, requirePermission } from '../services/authorizationService.js'
 
 const router = Router()
 
 router.use(authenticate)
 
-router.get('/', authorize(ROLES.ADMIN, ROLES.MARKETING_MANAGER, ROLES.SALES_MANAGER), listCampaigns)
-router.post('/', authorize(ROLES.ADMIN, ROLES.MARKETING_MANAGER), createCampaign)
-router.get('/:id', authorize(ROLES.ADMIN, ROLES.MARKETING_MANAGER, ROLES.SALES_MANAGER), getCampaignDetails)
-router.put('/:id', authorize(ROLES.ADMIN, ROLES.MARKETING_MANAGER), updateCampaign)
-router.patch('/:id', authorize(ROLES.ADMIN, ROLES.MARKETING_MANAGER), updateCampaign)
-router.delete('/:id', authorize(ROLES.ADMIN, ROLES.MARKETING_MANAGER), deleteCampaign)
-router.post('/:id/accounts', authorize(ROLES.ADMIN, ROLES.MARKETING_MANAGER), addCampaignAccounts)
-router.delete('/:id/accounts/:companyId', authorize(ROLES.ADMIN, ROLES.MARKETING_MANAGER), removeCampaignAccount)
+router.get('/', requirePermission(PERMISSIONS.CAMPAIGNS_READ), listCampaigns)
+router.post('/', requirePermission(PERMISSIONS.CAMPAIGNS_MANAGE), createCampaign)
+router.get('/:id', requirePermission(PERMISSIONS.CAMPAIGNS_READ), getCampaignDetails)
+router.put('/:id', requirePermission(PERMISSIONS.CAMPAIGNS_MANAGE), updateCampaign)
+router.patch('/:id', requirePermission(PERMISSIONS.CAMPAIGNS_MANAGE), updateCampaign)
+router.delete('/:id', requirePermission(PERMISSIONS.CAMPAIGNS_MANAGE), deleteCampaign)
+router.post('/:id/accounts', requirePermission(PERMISSIONS.CAMPAIGNS_MANAGE), addCampaignAccounts)
+router.delete('/:id/accounts/:companyId', requirePermission(PERMISSIONS.CAMPAIGNS_MANAGE), removeCampaignAccount)
 
 export { router as campaignRouter }

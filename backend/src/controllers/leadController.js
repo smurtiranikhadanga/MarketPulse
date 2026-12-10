@@ -4,17 +4,34 @@ import { Company } from '../models/Company.js'
 import { Contact } from '../models/Contact.js'
 import { Lead } from '../models/Lead.js'
 import { User } from '../models/User.js'
+import {
+  PERMISSIONS,
+  assertCompanyAccess,
+  assertLeadAccess,
+  assertPermission,
+  getSalesManagerTeamContext,
+  isRepInManagerTeam,
+} from '../services/authorizationService.js'
 import { checkCampaignTargetReached } from '../services/campaignMetricsService.js'
 import { createAndEmitNotification } from '../services/notificationService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
 import { assertRequiredString, assertValidObjectId, parsePagination } from '../validators/common.js'
 
-async function validateLeadReferences({ companyId, contactId, assignedToUserId, campaignId }) {
+async function validateLeadReferences({ companyId, contactId, assignedToUserId, campaignId }, actor = null, teamContext = null) {
   assertValidObjectId(companyId, 'companyId')
   const company = await Company.findById(companyId).select('companyName assignedSalesRepId')
   if (!company) {
     throw new AppError('Referenced company not found.', 404)
+  }
+
+  if (actor) {
+    assertCompanyAccess(
+      company,
+      actor,
+      teamContext,
+      'You do not have permission to create or manage leads for this company.',
+    )
   }
 
   if (contactId) {
@@ -30,9 +47,12 @@ async function validateLeadReferences({ companyId, contactId, assignedToUserId, 
 
   if (assignedToUserId) {
     assertValidObjectId(assignedToUserId, 'assignedToUserId')
-    const assignee = await User.findById(assignedToUserId).select('role isActive')
+    const assignee = await User.findById(assignedToUserId).select('role isActive managerId')
     if (!assignee || !assignee.isActive || assignee.role !== ROLES.SALES_REPRESENTATIVE) {
       throw new AppError('assignedToUserId must reference an active Sales Representative.', 400)
+    }
+    if (actor?.role === ROLES.SALES_MANAGER && !isRepInManagerTeam(assignee._id, teamContext)) {
+      throw new AppError('Sales Managers can only assign leads to Sales Representatives on their team.', 403)
     }
   }
 
@@ -48,20 +68,46 @@ async function validateLeadReferences({ companyId, contactId, assignedToUserId, 
 }
 
 export const listLeads = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.LEADS_READ)
+
   const filter = {}
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
 
   if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
     filter.assignedToUserId = req.user._id
+    if (req.query.assignedToUserId && String(req.query.assignedToUserId) !== String(req.user._id)) {
+      throw new AppError('You can only view leads assigned to you.', 403)
+    }
+  } else if (req.user.role === ROLES.SALES_MANAGER) {
+    filter.assignedToUserId = { $in: teamContext.teamRepIds }
+    if (req.query.assignedToUserId) {
+      const requestedRep = assertValidObjectId(req.query.assignedToUserId, 'assignedToUserId')
+      if (!isRepInManagerTeam(requestedRep, teamContext)) {
+        throw new AppError('You can only filter leads for Sales Representatives on your team.', 403)
+      }
+      filter.assignedToUserId = requestedRep
+    }
+  } else if (req.query.assignedToUserId) {
+    filter.assignedToUserId = assertValidObjectId(req.query.assignedToUserId, 'assignedToUserId')
   }
 
   if (req.query.status && LEAD_STATUSES.includes(req.query.status)) {
     filter.status = req.query.status
   }
   if (req.query.companyId) {
-    filter.companyId = assertValidObjectId(req.query.companyId, 'companyId')
-  }
-  if (req.query.assignedToUserId && req.user.role !== ROLES.SALES_REPRESENTATIVE) {
-    filter.assignedToUserId = assertValidObjectId(req.query.assignedToUserId, 'assignedToUserId')
+    const requestedCompanyId = assertValidObjectId(req.query.companyId, 'companyId')
+    if (req.user.role === ROLES.SALES_MANAGER && !teamContext.teamCompanyIdSet.has(String(requestedCompanyId))) {
+      throw new AppError('You do not have access to leads for this company.', 403)
+    }
+    if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
+      const company = await Company.findById(requestedCompanyId).select('assignedSalesRepId').lean()
+      if (!company || String(company.assignedSalesRepId) !== String(req.user._id)) {
+        throw new AppError('You do not have access to leads for this company.', 403)
+      }
+    }
+    filter.companyId = requestedCompanyId
   }
 
   const { page, limit, skip } = parsePagination(req.query)
@@ -86,25 +132,30 @@ export const listLeads = asyncHandler(async (req, res) => {
 })
 
 export const createLead = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.LEADS_WRITE)
+
   const companyId = req.body.companyId
   const contactId = req.body.contactId || null
   const campaignId = req.body.campaignId || null
   let assignedToUserId = req.body.assignedToUserId || null
 
   if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
+    if (assignedToUserId && String(assignedToUserId) !== String(req.user._id)) {
+      throw new AppError('Sales Representatives cannot assign leads to other users.', 403)
+    }
     assignedToUserId = req.user._id
   }
+
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
 
   const company = await validateLeadReferences({
     companyId,
     contactId,
     assignedToUserId,
     campaignId,
-  })
-
-  if (req.user.role === ROLES.SALES_REPRESENTATIVE && String(company.assignedSalesRepId) !== String(req.user._id)) {
-    throw new AppError('Sales Representatives can only create leads for assigned companies.', 403)
-  }
+  }, req.user, teamContext)
 
   const status = req.body.status || 'New'
   if (!LEAD_STATUSES.includes(status)) {
@@ -187,6 +238,8 @@ export const createLead = asyncHandler(async (req, res) => {
 })
 
 export const getLead = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.LEADS_READ)
+
   const leadId = assertValidObjectId(req.params.id, 'lead ID')
   const lead = await Lead.findById(leadId)
     .populate('companyId', 'companyName intentScore intentClassification')
@@ -200,29 +253,27 @@ export const getLead = asyncHandler(async (req, res) => {
     throw new AppError('Lead not found.', 404)
   }
 
-  if (
-    req.user.role === ROLES.SALES_REPRESENTATIVE
-    && String(lead.assignedToUserId?._id || lead.assignedToUserId) !== String(req.user._id)
-  ) {
-    throw new AppError('You do not have access to this lead.', 403)
-  }
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
+  assertLeadAccess(lead, req.user, teamContext)
 
   return sendSuccess(res, { data: { lead } })
 })
 
 export const updateLead = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.LEADS_WRITE)
+
   const leadId = assertValidObjectId(req.params.id, 'lead ID')
   const lead = await Lead.findById(leadId)
   if (!lead) {
     throw new AppError('Lead not found.', 404)
   }
 
-  if (
-    req.user.role === ROLES.SALES_REPRESENTATIVE
-    && String(lead.assignedToUserId) !== String(req.user._id)
-  ) {
-    throw new AppError('You can only update leads assigned to you.', 403)
-  }
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
+  assertLeadAccess(lead, req.user, teamContext, 'You do not have permission to update this lead.')
 
   const previousStatus = lead.status
   const previousAssignee = lead.assignedToUserId ? String(lead.assignedToUserId) : null
@@ -236,13 +287,11 @@ export const updateLead = asyncHandler(async (req, res) => {
   }
 
   if (req.body.assignedToUserId !== undefined) {
-    if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
-      throw new AppError('Only Admin or Sales Manager can assign or reassign leads.', 403)
-    }
+    assertPermission(req.user, PERMISSIONS.LEADS_ASSIGN, 'Only Admin or Sales Manager can assign or reassign leads.')
     await validateLeadReferences({
       companyId: lead.companyId,
       assignedToUserId: req.body.assignedToUserId || null,
-    })
+    }, req.user, teamContext)
     lead.assignedToUserId = req.body.assignedToUserId || null
   }
 
@@ -355,6 +404,8 @@ export const updateLead = asyncHandler(async (req, res) => {
 })
 
 export const addLeadNote = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.LEADS_WRITE)
+
   const leadId = assertValidObjectId(req.params.id, 'lead ID')
   const text = assertRequiredString(req.body.text, 'Note text')
 
@@ -363,12 +414,10 @@ export const addLeadNote = asyncHandler(async (req, res) => {
     throw new AppError('Lead not found.', 404)
   }
 
-  if (
-    req.user.role === ROLES.SALES_REPRESENTATIVE
-    && String(lead.assignedToUserId) !== String(req.user._id)
-  ) {
-    throw new AppError('You can only add notes to leads assigned to you.', 403)
-  }
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
+  assertLeadAccess(lead, req.user, teamContext, 'You do not have permission to add notes to this lead.')
 
   lead.notes.push({
     text,

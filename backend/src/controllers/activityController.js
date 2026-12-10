@@ -2,13 +2,43 @@ import { ACTIVITY_EVENT_TYPES, ACTIVITY_EVENT_TYPE_VALUES, ROLES } from '../cons
 import { Activity } from '../models/Activity.js'
 import { Company } from '../models/Company.js'
 import { Lead } from '../models/Lead.js'
+import {
+  PERMISSIONS,
+  assertCompanyAccess,
+  assertPermission,
+  getSalesManagerTeamContext,
+  getSalesRepCompanyContext,
+} from '../services/authorizationService.js'
 import { recordActivity } from '../services/activityService.js'
 import { recalculateCompanyIntent } from '../services/intentService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
 import { assertRequiredString, assertValidObjectId, parsePagination } from '../validators/common.js'
 
+async function getScopeContextForUser(user) {
+  if (user.role === ROLES.SALES_MANAGER) {
+    return getSalesManagerTeamContext(user._id)
+  }
+  if (user.role === ROLES.SALES_REPRESENTATIVE) {
+    return getSalesRepCompanyContext(user._id)
+  }
+  return null
+}
+
 export const recordActivityHandler = asyncHandler(async (req, res) => {
+  if (!req.isDemoTracker) {
+    assertPermission(req.user, PERMISSIONS.ACTIVITIES_RECORD)
+    if (req.body.companyId && req.user.role !== ROLES.ADMIN) {
+      const companyId = assertValidObjectId(req.body.companyId, 'companyId')
+      const company = await Company.findById(companyId).select('assignedSalesRepId')
+      if (!company) {
+        throw new AppError('Referenced company does not exist.', 404)
+      }
+      const scopeContext = await getScopeContextForUser(req.user)
+      assertCompanyAccess(company, req.user, scopeContext, 'You do not have access to record activity for this company.')
+    }
+  }
+
   const result = await recordActivity(req.body)
 
   let leadCreated = null
@@ -48,20 +78,30 @@ export const recordActivityHandler = asyncHandler(async (req, res) => {
 })
 
 export const listActivities = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.ACTIVITIES_READ)
+
   const filter = {}
+  const scopeContext = await getScopeContextForUser(req.user)
 
   if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
-    const assignedCompanies = await Company.find({ assignedSalesRepId: req.user._id }).select('_id').lean()
-    filter.companyId = { $in: assignedCompanies.map((c) => c._id) }
+    filter.companyId = { $in: scopeContext.companyIds }
+  } else if (req.user.role === ROLES.SALES_MANAGER) {
+    filter.companyId = { $in: scopeContext.teamCompanyIds }
   }
 
   if (req.query.companyId) {
     assertValidObjectId(req.query.companyId, 'companyId')
-    if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
+    if (req.user.role !== ROLES.ADMIN) {
       const company = await Company.findById(req.query.companyId).select('assignedSalesRepId')
-      if (!company || String(company.assignedSalesRepId) !== String(req.user._id)) {
-        throw new AppError('You do not have access to activities for this company.', 403)
+      if (!company) {
+        throw new AppError('Referenced company not found.', 404)
       }
+      assertCompanyAccess(
+        company,
+        req.user,
+        scopeContext,
+        'You do not have access to activities for this company.',
+      )
     }
     filter.companyId = req.query.companyId
   }
@@ -98,6 +138,8 @@ export const listActivities = asyncHandler(async (req, res) => {
 })
 
 export const associateVisitorWithCompany = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.ACTIVITIES_ASSOCIATE_VISITOR)
+
   const visitorId = assertRequiredString(req.body.visitorId, 'visitorId')
   const companyId = assertValidObjectId(req.body.companyId, 'companyId')
 
@@ -106,12 +148,13 @@ export const associateVisitorWithCompany = asyncHandler(async (req, res) => {
     throw new AppError('Company not found.', 404)
   }
 
-  if (
-    req.user.role === ROLES.SALES_REPRESENTATIVE
-    && String(company.assignedSalesRepId) !== String(req.user._id)
-  ) {
-    throw new AppError('You can only associate visitor activity with assigned companies.', 403)
-  }
+  const scopeContext = await getScopeContextForUser(req.user)
+  assertCompanyAccess(
+    company,
+    req.user,
+    scopeContext,
+    'You can only associate visitor activity with authorized companies.',
+  )
 
   const updateResult = await Activity.updateMany(
     { visitorId, companyId: null },

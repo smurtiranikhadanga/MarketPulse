@@ -5,6 +5,7 @@ import { Company } from '../models/Company.js'
 import { Contact } from '../models/Contact.js'
 import { Lead } from '../models/Lead.js'
 import { User } from '../models/User.js'
+import { getSalesManagerTeamContext } from './authorizationService.js'
 import { getCampaignMetrics } from './campaignMetricsService.js'
 
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -19,6 +20,30 @@ async function buildScopeFilters(user) {
       leadFilter: { assignedToUserId: user._id },
       activityFilter: { companyId: { $in: companyIds } },
       campaignFilter: { _id: null }, // Sales reps do not manage campaigns
+      includePipelineRevenue: true,
+    }
+  }
+
+  if (user.role === ROLES.SALES_MANAGER) {
+    const { teamRepIds, teamCompanyIds } = await getSalesManagerTeamContext(user._id)
+    return {
+      companyFilter: { assignedSalesRepId: { $in: teamRepIds } },
+      contactFilter: { companyId: { $in: teamCompanyIds } },
+      leadFilter: { assignedToUserId: { $in: teamRepIds } },
+      activityFilter: { companyId: { $in: teamCompanyIds } },
+      campaignFilter: { _id: null }, // Sales Managers do not access campaign endpoints
+      includePipelineRevenue: true,
+    }
+  }
+
+  if (user.role === ROLES.MARKETING_MANAGER) {
+    return {
+      companyFilter: {},
+      contactFilter: { _id: null },
+      leadFilter: { campaignId: { $ne: null } },
+      activityFilter: { campaignId: { $ne: null } },
+      campaignFilter: {},
+      includePipelineRevenue: false,
     }
   }
 
@@ -28,6 +53,7 @@ async function buildScopeFilters(user) {
     leadFilter: {},
     activityFilter: {},
     campaignFilter: {},
+    includePipelineRevenue: true,
   }
 }
 
@@ -63,14 +89,16 @@ export async function getDashboardAnalytics(user, { startDate, endDate } = {}) {
     Contact.countDocuments(scope.contactFilter),
     Lead.countDocuments(scopedLeadFilter),
     Company.countDocuments({ ...scope.companyFilter, intentScore: { $gte: 70 } }),
-    user.role === ROLES.SALES_REPRESENTATIVE
+    user.role === ROLES.SALES_REPRESENTATIVE || user.role === ROLES.SALES_MANAGER
       ? Promise.resolve(0)
       : Campaign.countDocuments({ ...scope.campaignFilter, status: 'Active' }),
     Lead.countDocuments({ ...scopedLeadFilter, status: 'Converted' }),
-    Lead.aggregate([
-      { $match: { ...scopedLeadFilter, status: { $nin: ['Converted', 'Lost'] }, estimatedValue: { $gt: 0 } } },
-      { $group: { _id: null, total: { $sum: '$estimatedValue' } } },
-    ]),
+    scope.includePipelineRevenue
+      ? Lead.aggregate([
+        { $match: { ...scopedLeadFilter, status: { $nin: ['Converted', 'Lost'] }, estimatedValue: { $gt: 0 } } },
+        { $group: { _id: null, total: { $sum: '$estimatedValue' } } },
+      ])
+      : Promise.resolve([{ total: 0 }]),
     Lead.aggregate([
       { $match: scopedLeadFilter },
       { $group: { _id: '$status', count: { $sum: 1 } } },
@@ -117,7 +145,7 @@ export async function getDashboardAnalytics(user, { startDate, endDate } = {}) {
       .limit(5)
       .populate('companyId', 'companyName')
       .lean(),
-    user.role === ROLES.SALES_REPRESENTATIVE
+    user.role === ROLES.SALES_REPRESENTATIVE || user.role === ROLES.SALES_MANAGER
       ? Promise.resolve([])
       : Campaign.find(scope.campaignFilter).sort({ createdAt: -1 }).limit(5).lean(),
   ])

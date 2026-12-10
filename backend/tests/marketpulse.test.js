@@ -34,9 +34,9 @@ function extractCsrfFromSetCookie(setCookieHeaders = []) {
   return ''
 }
 
-async function createSeededUser({ name, email, password = 'Password123!', role, isActive = true }) {
+async function createSeededUser({ name, email, password = 'Password123!', role, isActive = true, managerId = null }) {
   const passwordHash = await bcrypt.hash(password, 10)
-  return User.create({ name, email, passwordHash, role, isActive })
+  return User.create({ name, email, passwordHash, role, isActive, managerId })
 }
 
 async function signInAgent(email, password = 'Password123!') {
@@ -156,8 +156,8 @@ test('Google OAuth 2.0 / OIDC verifies token server-side, creates Sales Rep for 
 test('RBAC & Scoping: Admin, Sales Manager, Sales Rep, and Marketing Manager permissions are enforced server-side', async () => {
   const admin = await createSeededUser({ name: 'Admin User', email: 'admin@mp.test', role: 'Admin' })
   const manager = await createSeededUser({ name: 'Manager User', email: 'manager@mp.test', role: 'Sales Manager' })
-  const rep1 = await createSeededUser({ name: 'Rep One', email: 'rep1@mp.test', role: 'Sales Representative' })
-  const rep2 = await createSeededUser({ name: 'Rep Two', email: 'rep2@mp.test', role: 'Sales Representative' })
+  const rep1 = await createSeededUser({ name: 'Rep One', email: 'rep1@mp.test', role: 'Sales Representative', managerId: manager._id })
+  const rep2 = await createSeededUser({ name: 'Rep Two', email: 'rep2@mp.test', role: 'Sales Representative', managerId: manager._id })
   const marketer = await createSeededUser({ name: 'Marketing User', email: 'mkt@mp.test', role: 'Marketing Manager' })
 
   const { agent: adminAgent, csrf: adminCsrf } = await signInAgent(admin.email)
@@ -365,7 +365,7 @@ test('Buying Intent, Activity Deduplication, 24h Repeat Window, and Real-Time Us
 
 test('Contacts, Leads, Campaigns, Tasks (derived Overdue), and Dashboard Analytics work end-to-end', async () => {
   const manager = await createSeededUser({ name: 'Mgr', email: 'mgr2@mp.test', role: 'Sales Manager' })
-  const rep = await createSeededUser({ name: 'Rep', email: 'rep3@mp.test', role: 'Sales Representative' })
+  const rep = await createSeededUser({ name: 'Rep', email: 'rep3@mp.test', role: 'Sales Representative', managerId: manager._id })
   const marketer = await createSeededUser({ name: 'Mkt', email: 'mkt2@mp.test', role: 'Marketing Manager' })
 
   const { agent: mgrAgent, csrf: mgrCsrf } = await signInAgent(manager.email)

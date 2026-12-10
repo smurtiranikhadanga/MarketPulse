@@ -1,16 +1,16 @@
 import { Router } from 'express'
-import { ROLES } from '../constants/enums.js'
 import { createUser, deactivateUser, listUsers, updateUser } from '../controllers/userController.js'
-import { authenticate, authorize } from '../middleware/auth.js'
+import { authenticate } from '../middleware/auth.js'
+import { PERMISSIONS, requirePermission } from '../services/authorizationService.js'
 
 const router = Router()
 
 router.use(authenticate)
 
-router.get('/', authorize(ROLES.ADMIN, ROLES.SALES_MANAGER), listUsers)
-router.post('/', authorize(ROLES.ADMIN), createUser)
-router.put('/:id', authorize(ROLES.ADMIN, ROLES.SALES_MANAGER), updateUser)
-router.patch('/:id', authorize(ROLES.ADMIN, ROLES.SALES_MANAGER), updateUser)
-router.delete('/:id', authorize(ROLES.ADMIN), deactivateUser)
+router.get('/', requirePermission(PERMISSIONS.USERS_LIST), listUsers)
+router.post('/', requirePermission(PERMISSIONS.USERS_CREATE), createUser)
+router.put('/:id', requirePermission(PERMISSIONS.USERS_UPDATE), updateUser)
+router.patch('/:id', requirePermission(PERMISSIONS.USERS_UPDATE), updateUser)
+router.delete('/:id', requirePermission(PERMISSIONS.USERS_DEACTIVATE), deactivateUser)
 
 export { router as userRouter }

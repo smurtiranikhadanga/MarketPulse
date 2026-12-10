@@ -1,5 +1,4 @@
 import { Router } from 'express'
-import { ROLES } from '../constants/enums.js'
 import {
   createContact,
   deleteContact,
@@ -7,25 +6,18 @@ import {
   listContacts,
   updateContact,
 } from '../controllers/contactController.js'
-import { authenticate, authorize } from '../middleware/auth.js'
+import { authenticate } from '../middleware/auth.js'
+import { PERMISSIONS, requirePermission } from '../services/authorizationService.js'
 
 const router = Router()
 
 router.use(authenticate)
 
-router.get(
-  '/',
-  authorize(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE, ROLES.MARKETING_MANAGER),
-  listContacts,
-)
-router.post('/', authorize(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE), createContact)
-router.get(
-  '/:id',
-  authorize(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE, ROLES.MARKETING_MANAGER),
-  getContact,
-)
-router.put('/:id', authorize(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE), updateContact)
-router.patch('/:id', authorize(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE), updateContact)
-router.delete('/:id', authorize(ROLES.ADMIN, ROLES.SALES_MANAGER), deleteContact)
+router.get('/', requirePermission(PERMISSIONS.CONTACTS_READ), listContacts)
+router.post('/', requirePermission(PERMISSIONS.CONTACTS_WRITE), createContact)
+router.get('/:id', requirePermission(PERMISSIONS.CONTACTS_READ), getContact)
+router.put('/:id', requirePermission(PERMISSIONS.CONTACTS_WRITE), updateContact)
+router.patch('/:id', requirePermission(PERMISSIONS.CONTACTS_WRITE), updateContact)
+router.delete('/:id', requirePermission(PERMISSIONS.CONTACTS_DELETE), deleteContact)
 
 export { router as contactRouter }

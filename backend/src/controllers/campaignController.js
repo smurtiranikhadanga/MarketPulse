@@ -1,7 +1,12 @@
-import { CAMPAIGN_STATUSES, CAMPAIGN_TARGET_METRICS } from '../constants/enums.js'
+import { CAMPAIGN_STATUSES, CAMPAIGN_TARGET_METRICS, ROLES } from '../constants/enums.js'
 import { Campaign } from '../models/Campaign.js'
 import { CampaignAccount } from '../models/CampaignAccount.js'
 import { Company } from '../models/Company.js'
+import {
+  PERMISSIONS,
+  assertPermission,
+  getSalesManagerTeamContext,
+} from '../services/authorizationService.js'
 import { checkCampaignTargetReached, getCampaignMetrics } from '../services/campaignMetricsService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
@@ -28,6 +33,8 @@ function buildAudienceQuery(campaign) {
 }
 
 export const listCampaigns = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CAMPAIGNS_READ)
+
   const filter = {}
   if (req.query.status && CAMPAIGN_STATUSES.includes(req.query.status)) {
     filter.status = req.query.status
@@ -62,6 +69,8 @@ export const listCampaigns = asyncHandler(async (req, res) => {
 })
 
 export const createCampaign = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CAMPAIGNS_MANAGE)
+
   const campaignName = assertRequiredString(req.body.campaignName, 'Campaign name')
   const normalizedCampaignName = campaignName.toLowerCase()
 
@@ -144,6 +153,8 @@ export const createCampaign = asyncHandler(async (req, res) => {
 })
 
 export const getCampaignDetails = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CAMPAIGNS_READ)
+
   const campaignId = assertValidObjectId(req.params.id, 'campaign ID')
   const campaign = await Campaign.findById(campaignId)
     .populate('createdByUserId', 'name email role')
@@ -153,13 +164,24 @@ export const getCampaignDetails = asyncHandler(async (req, res) => {
     throw new AppError('Campaign not found.', 404)
   }
 
+  const teamContext = req.user.role === ROLES.SALES_MANAGER
+    ? await getSalesManagerTeamContext(req.user._id)
+    : null
+
+  const accountQuery = { campaignId }
+  const audienceQuery = buildAudienceQuery(campaign)
+  if (teamContext) {
+    accountQuery.companyId = { $in: teamContext.teamCompanyIds }
+    audienceQuery._id = { $in: teamContext.teamCompanyIds }
+  }
+
   const [accounts, metrics, matchingCompanies] = await Promise.all([
-    CampaignAccount.find({ campaignId })
+    CampaignAccount.find(accountQuery)
       .populate('companyId', 'companyName industry location companySize intentScore intentClassification status')
       .sort({ addedAt: -1 })
       .lean(),
     getCampaignMetrics(campaignId),
-    Company.find(buildAudienceQuery(campaign))
+    Company.find(audienceQuery)
       .select('companyName industry location companySize intentScore intentClassification status')
       .sort({ intentScore: -1 })
       .limit(50)
@@ -177,6 +199,8 @@ export const getCampaignDetails = asyncHandler(async (req, res) => {
 })
 
 export const updateCampaign = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CAMPAIGNS_MANAGE)
+
   const campaignId = assertValidObjectId(req.params.id, 'campaign ID')
   const campaign = await Campaign.findById(campaignId)
   if (!campaign) {
@@ -234,6 +258,8 @@ export const updateCampaign = asyncHandler(async (req, res) => {
 })
 
 export const addCampaignAccounts = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CAMPAIGNS_MANAGE)
+
   const campaignId = assertValidObjectId(req.params.id, 'campaign ID')
   const campaign = await Campaign.findById(campaignId)
   if (!campaign) {
@@ -279,6 +305,8 @@ export const addCampaignAccounts = asyncHandler(async (req, res) => {
 })
 
 export const removeCampaignAccount = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CAMPAIGNS_MANAGE)
+
   const campaignId = assertValidObjectId(req.params.id, 'campaign ID')
   const companyId = assertValidObjectId(req.params.companyId, 'company ID')
 
@@ -295,6 +323,8 @@ export const removeCampaignAccount = asyncHandler(async (req, res) => {
 })
 
 export const deleteCampaign = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.CAMPAIGNS_MANAGE)
+
   const campaignId = assertValidObjectId(req.params.id, 'campaign ID')
   const campaign = await Campaign.findById(campaignId)
   if (!campaign) {

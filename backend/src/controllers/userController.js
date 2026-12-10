@@ -1,16 +1,15 @@
-import bcrypt from 'bcryptjs'
 import { ROLES, ROLE_VALUES } from '../constants/enums.js'
 import { User } from '../models/User.js'
+import { PERMISSIONS, assertPermission } from '../services/authorizationService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
+import { hashPassword, validatePasswordStrength } from '../utils/password.js'
 import {
   assertRequiredString,
   assertValidObjectId,
   escapeRegex,
   validateOptionalEmail,
 } from '../validators/common.js'
-
-const BCRYPT_ROUNDS = 10
 
 async function validateManagerReference(managerId, targetUserId = null) {
   if (!managerId) return null
@@ -26,9 +25,12 @@ async function validateManagerReference(managerId, targetUserId = null) {
 }
 
 export const listUsers = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.USERS_LIST)
+
   const filter = {}
   if (req.user.role === ROLES.SALES_MANAGER) {
     filter.role = ROLES.SALES_REPRESENTATIVE
+    filter.managerId = req.user._id
   } else if (req.query.role && ROLE_VALUES.includes(req.query.role)) {
     filter.role = req.query.role
   }
@@ -50,18 +52,29 @@ export const listUsers = asyncHandler(async (req, res) => {
 })
 
 export const createUser = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.USERS_CREATE)
+
   const name = assertRequiredString(req.body.name, 'Name')
   const email = validateOptionalEmail(req.body.email, 'Email')
   if (!email) throw new AppError('Valid email is required.', 400)
 
-  const password = req.body.password
-  if (typeof password !== 'string' || password.length < 8) {
-    throw new AppError('Password must be at least 8 characters long.', 400)
-  }
+  const password = validatePasswordStrength(req.body.password)
 
   const role = assertRequiredString(req.body.role, 'Role')
   if (!ROLE_VALUES.includes(role)) {
     throw new AppError(`Invalid role. Allowed values: ${ROLE_VALUES.join(', ')}.`, 400)
+  }
+
+  if (req.body.managerId && role !== ROLES.SALES_REPRESENTATIVE) {
+    throw new AppError('managerId can only be assigned to Sales Representative accounts.', 400)
+  }
+
+  let isActive = true
+  if (req.body.isActive !== undefined) {
+    if (typeof req.body.isActive !== 'boolean') {
+      throw new AppError('isActive must be a boolean.', 400)
+    }
+    isActive = req.body.isActive
   }
 
   const existing = await User.findOne({ email }).select('_id')
@@ -69,15 +82,17 @@ export const createUser = asyncHandler(async (req, res) => {
     throw new AppError('A user with this email already exists.', 409)
   }
 
-  const managerId = await validateManagerReference(req.body.managerId)
-  const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS)
+  const managerId = role === ROLES.SALES_REPRESENTATIVE
+    ? await validateManagerReference(req.body.managerId)
+    : null
+  const passwordHash = await hashPassword(password)
 
   const user = await User.create({
     name,
     email,
     passwordHash,
     role,
-    isActive: req.body.isActive !== undefined ? Boolean(req.body.isActive) : true,
+    isActive,
     managerId,
   })
 
@@ -89,6 +104,8 @@ export const createUser = asyncHandler(async (req, res) => {
 })
 
 export const updateUser = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.USERS_UPDATE)
+
   const userId = assertValidObjectId(req.params.id, 'user ID')
   const target = await User.findById(userId).select('+tokenVersion')
   if (!target) {
@@ -96,14 +113,20 @@ export const updateUser = asyncHandler(async (req, res) => {
   }
 
   if (req.user.role === ROLES.SALES_MANAGER) {
-    if (target.role !== ROLES.SALES_REPRESENTATIVE) {
-      throw new AppError('Sales Managers can only manage Sales Representatives.', 403)
+    if (target.role !== ROLES.SALES_REPRESENTATIVE || String(target.managerId) !== String(req.user._id)) {
+      throw new AppError('Sales Managers can only manage Sales Representatives assigned to their team.', 403)
     }
-    if (req.body.managerId !== undefined) {
-      target.managerId = await validateManagerReference(req.body.managerId, target._id)
+
+    const forbiddenForManager = ['role', 'managerId', 'name', 'email', 'password', 'passwordHash', 'tokenVersion', 'authProvider', 'googleSub']
+    if (forbiddenForManager.some((field) => req.body[field] !== undefined)) {
+      throw new AppError('Sales Managers may only update active status for their assigned team representatives.', 403)
     }
+
     if (req.body.isActive !== undefined) {
-      target.isActive = Boolean(req.body.isActive)
+      if (typeof req.body.isActive !== 'boolean') {
+        throw new AppError('isActive must be a boolean.', 400)
+      }
+      target.isActive = req.body.isActive
       if (!target.isActive) target.tokenVersion = (target.tokenVersion ?? 0) + 1
     }
   } else {
@@ -114,17 +137,31 @@ export const updateUser = asyncHandler(async (req, res) => {
       if (!ROLE_VALUES.includes(req.body.role)) {
         throw new AppError('Invalid role.', 400)
       }
+      if (String(target._id) === String(req.user._id) && req.body.role !== target.role) {
+        throw new AppError('You cannot change your own role.', 400)
+      }
       target.role = req.body.role
+      if (target.role !== ROLES.SALES_REPRESENTATIVE) {
+        target.managerId = null
+      }
     }
     if (req.body.isActive !== undefined) {
+      if (typeof req.body.isActive !== 'boolean') {
+        throw new AppError('isActive must be a boolean.', 400)
+      }
       if (String(target._id) === String(req.user._id) && !req.body.isActive) {
         throw new AppError('You cannot deactivate your own account.', 400)
       }
-      target.isActive = Boolean(req.body.isActive)
+      target.isActive = req.body.isActive
       if (!target.isActive) target.tokenVersion = (target.tokenVersion ?? 0) + 1
     }
     if (req.body.managerId !== undefined) {
-      target.managerId = await validateManagerReference(req.body.managerId, target._id)
+      if (req.body.managerId && target.role !== ROLES.SALES_REPRESENTATIVE) {
+        throw new AppError('managerId can only be assigned to Sales Representative accounts.', 400)
+      }
+      target.managerId = target.role === ROLES.SALES_REPRESENTATIVE
+        ? await validateManagerReference(req.body.managerId, target._id)
+        : null
     }
   }
 
@@ -136,6 +173,8 @@ export const updateUser = asyncHandler(async (req, res) => {
 })
 
 export const deactivateUser = asyncHandler(async (req, res) => {
+  assertPermission(req.user, PERMISSIONS.USERS_DEACTIVATE)
+
   const userId = assertValidObjectId(req.params.id, 'user ID')
   if (String(userId) === String(req.user._id)) {
     throw new AppError('You cannot deactivate your own account.', 400)

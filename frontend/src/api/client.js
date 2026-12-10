@@ -26,6 +26,10 @@ export function setClientCsrfToken(token) {
   }
 }
 
+export function clearClientCsrfToken() {
+  cachedCsrfToken = ''
+}
+
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,

@@ -29,7 +29,7 @@ For Task 04, the project owner selected React with JavaScript, Vite, Tailwind CS
 
 ### Approved authentication and public entry decisions
 
-For Task 10, the project owner selected a public landing page with public sign-in and registration screens, and approved an httpOnly JWT cookie session. The frontend must not keep the JWT in JavaScript-accessible browser storage. The cookie uses SameSite=Lax, path `/api`, and the Secure attribute in production. Authentication responses omit the JWT from JSON. The backend accepts the session cookie and retains Bearer header support for non-browser clients. This decision supplies a session transport only; backend authorization continues to determine access to protected resources. The frontend retains the existing purple and navy theme tokens.
+For Task 10 (and updated in Task 12A/12A.2), the project owner selected a public landing page with public sign-in and registration screens, and approved an `HttpOnly` JWT cookie session. The frontend must not keep the JWT in JavaScript-accessible browser storage. The session cookie (`mp_session`, configured via `env.sessionCookieName`) uses `HttpOnly`, `SameSite=Lax`, `path: '/'`, and `Secure` in production (`NODE_ENV=production`), paired with a double-submit CSRF cookie (`mp_csrf`, `httpOnly: false`, `SameSite=Lax`, `path: '/'`, `Secure` in production, verified against `X-CSRF-Token` on state-changing requests). The session cookie uses `path: '/'` rather than `/api` because Socket.IO connects at `/socket.io/` and authenticates its WebSocket/polling handshake using `mp_session` from `socket.handshake.headers.cookie`, allowing both REST (`/api/*`) and real-time (`/socket.io/`) requests to authenticate without exposing the JWT to JavaScript. Authentication responses omit the JWT from JSON. The backend accepts the session cookie and retains Bearer header support for non-browser clients. This decision supplies a session transport only; backend authorization continues to determine access to protected resources. The frontend retains the existing purple and navy theme tokens.
 
 ### Owner-Approved Baseline Backend Decisions
 
@@ -91,7 +91,7 @@ The demonstration ERP website, API endpoint examples, pages, dashboard metrics, 
 Resolve the following only through assessment interpretation or an explicit owner decision:
 
 - Remaining detailed schema field policies, indexes, validation, and relationship cardinalities in [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md) (only the five baseline backend decisions above and Task 04/10 decisions are owner-approved; the overall schema remains a proposal).
-- Exact module boundaries, HTTP method alignment (`PUT` vs `PATCH`), and Socket.IO httpOnly cookie/path handshake alignment with Task 10's `/api` cookie scope.
+- Exact module boundaries, HTTP method alignment (`PUT` vs `PATCH`), and production Socket.IO scaling/reconnect behavior beyond single-instance cookie-authenticated handshakes (`path: '/'` already covers `/socket.io/` and `/api/*`).
 - Remaining RBAC details: `Sales Manager` visibility of unassigned companies/leads, `Marketing Manager` read/write scope on Companies/Contacts/Leads/Dashboard, and initial `Admin` account bootstrap/seeding.
 - Remaining client library selections (`axios` / `recharts` / `socket.io-client` usage) and MongoDB hosting option.
 - How visitor identities are simulated or associated in the demonstration ERP site.

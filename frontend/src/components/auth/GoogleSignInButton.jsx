@@ -3,7 +3,17 @@ import { useNavigate } from 'react-router-dom'
 import { API_BASE_URL, getApiErrorMessage } from '../../api/client.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 
+function sanitizeRedirectPath(rawPath, fallback = '/dashboard') {
+  if (typeof rawPath !== 'string') return fallback
+  const trimmed = rawPath.trim()
+  if (!trimmed || !trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
+    return fallback
+  }
+  return trimmed
+}
+
 export function GoogleSignInButton({ onError, redirectTo = '/dashboard' }) {
+  const safeRedirectTo = sanitizeRedirectPath(redirectTo)
   const { providers, loginWithGoogleCredential } = useAuth()
   const navigate = useNavigate()
   const buttonContainerRef = useRef(null)
@@ -25,7 +35,7 @@ export function GoogleSignInButton({ onError, redirectTo = '/dashboard' }) {
           setSubmitting(true)
           try {
             await loginWithGoogleCredential(response.credential)
-            navigate(redirectTo, { replace: true })
+            navigate(safeRedirectTo, { replace: true })
           } catch (err) {
             onError?.(getApiErrorMessage(err, 'Google sign-in failed.'))
           } finally {
@@ -70,11 +80,11 @@ export function GoogleSignInButton({ onError, redirectTo = '/dashboard' }) {
     return () => {
       cancelled = true
     }
-  }, [providers?.googleClientId, loginWithGoogleCredential, navigate, onError, redirectTo])
+  }, [providers?.googleClientId, loginWithGoogleCredential, navigate, onError, safeRedirectTo])
 
   const handleFallbackClick = () => {
     if (providers?.googleRedirectEnabled) {
-      window.location.href = `${API_BASE_URL}/auth/google/url`
+      window.location.href = `${API_BASE_URL}/auth/google/url?redirectTo=${encodeURIComponent(safeRedirectTo)}`
       return
     }
     onError?.(
