@@ -38,7 +38,7 @@ function Sparkline({ points, stroke, fillId }) {
   if (!Array.isArray(points) || points.length < 2) {
     return (
       <div className="mt-3 flex h-7 items-end">
-        <div className="h-[2px] w-full rounded-full bg-slate-100" />
+        <div className="h-[2px] w-full rounded-full bg-surface-100" />
       </div>
     )
   }
@@ -107,7 +107,7 @@ export function KpiCard({ metric, value, trend, sparkline, state = 'unavailable'
           )}
 
           {state === 'loading' ? (
-            <div role="status" aria-label={`Loading ${metric.label}`} className="mt-2 h-7 w-24 animate-pulse rounded-md bg-slate-100" />
+            <div role="status" aria-label={`Loading ${metric.label}`} className="mt-2 h-7 w-24 animate-pulse rounded-md bg-surface-100" />
           ) : (
             <p
               className={`mt-1 font-bold tracking-tight text-ink-950 ${isCompact ? 'text-xl' : 'text-[26px] leading-8'}`}
@@ -118,13 +118,13 @@ export function KpiCard({ metric, value, trend, sparkline, state = 'unavailable'
           )}
 
           {formattedTrend && (
-            <p className={`mt-1 text-xs font-semibold ${formattedTrend.direction === 'down' ? 'text-rose-600' : 'text-emerald-600'}`}>
+            <p className={`mt-1 text-xs font-semibold ${formattedTrend.direction === 'down' ? 'text-rose-400' : 'text-emerald-600'}`}>
               {formattedTrend.label}
             </p>
           )}
 
           {state === 'error' && (
-            <span role="alert" className="mt-1 block text-[11px] leading-4 text-rose-600">
+            <span role="alert" className="mt-1 block text-[11px] leading-4 text-rose-400">
               {errorMessage || `Could not load ${metric.label.toLowerCase()}.`}
             </span>
           )}

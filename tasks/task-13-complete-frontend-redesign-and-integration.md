@@ -2,7 +2,7 @@
 
 ## Objective and Scope
 
-Redesign the entire MarketPulse frontend to match the approved enterprise B2B SaaS dashboard visual system (dark navy `#111936` vertical sidebar, `#f4f5fa` light lavender-grey workspace canvas, `.mp-card` white content cards, `#5f48ea` purple primary accents, and semantic indicators), redesign the public landing and authentication pages, and wire all 13 authenticated routes to real backend APIs while preserving approved RBAC and business rules.
+Redesign the entire MarketPulse frontend to match the dark obsidian-purple enterprise analytics dashboard reference (`#0d0c14` canvas, `#13121e` sidebar/header, `#171624` `.mp-card` surfaces, `#27253a` borders, `#7c5dfa` / `#967dff` purple accents and gradient charts, 12-column asymmetric dashboard layout with dual stacked KPI pair cards and radial gauges), redesign the public landing and authentication pages, and wire all 13 authenticated routes to real backend APIs while preserving approved RBAC and business rules.
 
 ## Implemented Changes
 

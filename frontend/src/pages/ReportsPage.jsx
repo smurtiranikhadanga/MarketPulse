@@ -103,14 +103,14 @@ export function ReportsPage() {
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
             aria-label="Report start date"
-            className="h-9 rounded-lg border border-line bg-white px-2.5 text-xs text-ink-800"
+            className="h-9 rounded-lg border border-line bg-surface px-2.5 text-xs text-ink-800"
           />
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
             aria-label="Report end date"
-            className="h-9 rounded-lg border border-line bg-white px-2.5 text-xs text-ink-800"
+            className="h-9 rounded-lg border border-line bg-surface px-2.5 text-xs text-ink-800"
           />
           <button
             type="button"
@@ -123,7 +123,7 @@ export function ReportsPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="h-9 rounded-lg border border-line bg-white px-3.5 text-xs font-semibold text-ink-700 hover:bg-surface-50"
+            className="h-9 rounded-lg border border-line bg-surface px-3.5 text-xs font-semibold text-ink-700 hover:bg-surface-50"
           >
             Print Report
           </button>
@@ -142,7 +142,7 @@ export function ReportsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-600/35 bg-rose-100 px-4 py-3 text-xs font-medium text-rose-400">
           {error}
         </div>
       )}
@@ -176,7 +176,7 @@ export function ReportsPage() {
                       {!isMarketing && <th className="px-5 py-3 text-right font-semibold">Annual Revenue</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line">
                     {accounts.map((acc) => (
                       <tr key={acc._id} className="hover:bg-surface-50/70">
                         <td className="px-5 py-3 font-semibold text-ink-950">{acc.companyName}</td>
@@ -220,7 +220,7 @@ export function ReportsPage() {
                         <th className="px-5 py-2.5 text-right font-semibold">Est. Value</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-line">
                       {pipeline.map((row) => (
                         <tr key={row.status}>
                           <td className="px-5 py-2.5 font-semibold text-ink-900">{row.status}</td>
@@ -251,19 +251,19 @@ export function ReportsPage() {
                     <p className="text-[11px] text-ink-500">Total</p>
                     <p className="mt-1 text-xl font-bold text-ink-950">{taskSummary.total}</p>
                   </div>
-                  <div className="rounded-lg bg-amber-50 p-3">
-                    <p className="text-[11px] text-amber-700">Pending / Active</p>
-                    <p className="mt-1 text-xl font-bold text-amber-800">
+                  <div className="rounded-lg bg-amber-100 p-3">
+                    <p className="text-[11px] text-amber-400">Pending / Active</p>
+                    <p className="mt-1 text-xl font-bold text-amber-300">
                       {(taskSummary.pending ?? 0) + (taskSummary.inProgress ?? 0)}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-rose-50 p-3">
-                    <p className="text-[11px] text-rose-700">Derived Overdue</p>
-                    <p className="mt-1 text-xl font-bold text-rose-700">{taskSummary.overdue}</p>
+                  <div className="rounded-lg bg-rose-100 p-3">
+                    <p className="text-[11px] text-rose-400">Derived Overdue</p>
+                    <p className="mt-1 text-xl font-bold text-rose-400">{taskSummary.overdue}</p>
                   </div>
-                  <div className="rounded-lg bg-emerald-50 p-3">
-                    <p className="text-[11px] text-emerald-700">Completed</p>
-                    <p className="mt-1 text-xl font-bold text-emerald-700">{taskSummary.completed}</p>
+                  <div className="rounded-lg bg-emerald-100 p-3">
+                    <p className="text-[11px] text-emerald-400">Completed</p>
+                    <p className="mt-1 text-xl font-bold text-emerald-400">{taskSummary.completed}</p>
                   </div>
                 </div>
               </article>
@@ -284,13 +284,13 @@ export function ReportsPage() {
                         <th className="px-5 py-2.5 text-right font-semibold">Converted</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-line">
                       {campaigns.map((c) => (
                         <tr key={c.id}>
                           <td className="px-5 py-2.5 font-semibold text-ink-900">{c.name}</td>
                           <td className="px-4 py-2.5 text-ink-700">{c.targetedCompanies}</td>
                           <td className="px-4 py-2.5 text-ink-700">{c.enquiries}</td>
-                          <td className="px-5 py-2.5 text-right font-semibold text-emerald-700">
+                          <td className="px-5 py-2.5 text-right font-semibold text-emerald-400">
                             {c.convertedLeads} ({c.conversionRate}%)
                           </td>
                         </tr>

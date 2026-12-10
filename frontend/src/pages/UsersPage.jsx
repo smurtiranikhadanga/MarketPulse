@@ -12,10 +12,10 @@ const ALL_ROLES = [
 ]
 
 const ROLE_BADGE = {
-  [roles.ADMIN]: 'bg-brand-50 text-brand-700 border-brand-200',
-  [roles.SALES_MANAGER]: 'bg-sky-50 text-sky-700 border-sky-200',
-  [roles.SALES_REPRESENTATIVE]: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  [roles.MARKETING_MANAGER]: 'bg-amber-50 text-amber-700 border-amber-200',
+  [roles.ADMIN]: 'bg-brand-50 text-brand-400 border-brand-200',
+  [roles.SALES_MANAGER]: 'bg-azure-100 text-azure-600 border-azure-600/35',
+  [roles.SALES_REPRESENTATIVE]: 'bg-emerald-100 text-emerald-400 border-emerald-600/35',
+  [roles.MARKETING_MANAGER]: 'bg-amber-100 text-amber-400 border-amber-600/35',
 }
 
 export function UsersPage() {
@@ -188,12 +188,12 @@ export function UsersPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-600/35 bg-rose-100 px-4 py-3 text-xs font-medium text-rose-400">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+        <div className="rounded-xl border border-emerald-600/35 bg-emerald-100 px-4 py-3 text-xs font-medium text-emerald-400">
           {feedback}
         </div>
       )}
@@ -214,7 +214,7 @@ export function UsersPage() {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -224,7 +224,7 @@ export function UsersPage() {
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -235,7 +235,7 @@ export function UsersPage() {
                 minLength={8}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -243,7 +243,7 @@ export function UsersPage() {
               <select
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               >
                 {ALL_ROLES.map((r) => (
                   <option key={r} value={r}>{r}</option>
@@ -256,7 +256,7 @@ export function UsersPage() {
                 <select
                   value={form.managerId}
                   onChange={(e) => setForm({ ...form, managerId: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
                 >
                   <option value="">No Manager</option>
                   {managers.map((m) => (
@@ -294,7 +294,7 @@ export function UsersPage() {
                 required
                 value={editForm.name}
                 onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             {isAdmin && (
@@ -303,7 +303,7 @@ export function UsersPage() {
                 <select
                   value={editForm.role}
                   onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
                 >
                   {ALL_ROLES.map((r) => (
                     <option key={r} value={r}>{r}</option>
@@ -317,7 +317,7 @@ export function UsersPage() {
                 <select
                   value={editForm.managerId}
                   onChange={(e) => setEditForm({ ...editForm, managerId: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
                 >
                   <option value="">No Manager</option>
                   {managers.map((m) => (
@@ -353,13 +353,13 @@ export function UsersPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search team members by name or email..."
-          className="h-9 flex-1 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+          className="h-9 flex-1 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
         />
         {isAdmin && (
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
           >
             <option value="">All Roles</option>
             {ALL_ROLES.map((r) => (
@@ -396,7 +396,7 @@ export function UsersPage() {
                   <th className="px-5 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {users.map((u) => (
                   <tr key={u._id} className="hover:bg-surface-50/70">
                     <td className="px-5 py-3.5">
@@ -404,7 +404,7 @@ export function UsersPage() {
                       <p className="text-[11px] text-ink-500">{u.email}</p>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${ROLE_BADGE[u.role] || 'bg-slate-100 text-ink-700 border-line'}`}>
+                      <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${ROLE_BADGE[u.role] || 'bg-surface-100 text-ink-700 border-line'}`}>
                         {u.role}
                       </span>
                     </td>
@@ -412,7 +412,7 @@ export function UsersPage() {
                     <td className="px-4 py-3.5 capitalize text-ink-600">{u.authProvider || 'local'}</td>
                     <td className="px-4 py-3.5">
                       <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                        u.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                        u.isActive ? 'bg-emerald-100 text-emerald-400' : 'bg-rose-100 text-rose-400'
                       }`}>
                         {u.isActive ? 'Active' : 'Inactive'}
                       </span>
@@ -422,7 +422,7 @@ export function UsersPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(u)}
-                          className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100"
+                          className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-400 hover:bg-brand-100"
                         >
                           Edit
                         </button>
@@ -430,7 +430,7 @@ export function UsersPage() {
                           <button
                             type="button"
                             onClick={() => handleDeactivate(u._id)}
-                            className="rounded-md border border-rose-200 px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
+                            className="rounded-md border border-rose-600/35 px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-100"
                           >
                             Deactivate
                           </button>

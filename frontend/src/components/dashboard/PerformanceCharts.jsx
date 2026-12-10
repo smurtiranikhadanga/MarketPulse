@@ -3,7 +3,7 @@ import { isHighIntentScore } from '../companies/intentScore.js'
 
 function AnalyticsPanel({ title, subtitle, accent, state, errorMessage, emptyMessage, children }) {
   return (
-    <article className="flex min-w-0 flex-col rounded-xl border border-line bg-white shadow-2xs">
+    <article className="flex min-w-0 flex-col rounded-xl border border-line bg-surface shadow-2xs">
       <header className="flex items-center gap-2.5 border-b border-line px-5 py-4">
         <span aria-hidden="true" className={`h-4 w-1 rounded-full ${accent}`} />
         <div className="min-w-0">
@@ -65,12 +65,12 @@ export function HighIntentCompaniesCard({ items, state = 'unavailable', errorMes
               <div className="flex items-center justify-between gap-3 text-xs">
                 <span className="min-w-0 truncate font-semibold text-ink-950">{company.name}</span>
                 <span className="inline-flex shrink-0 items-center gap-2">
-                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700">High intent</span>
-                  <span className="font-semibold tabular-nums text-brand-700">{company.intentScore}<span className="ml-0.5 font-medium text-ink-500">/100</span></span>
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-400">High intent</span>
+                  <span className="font-semibold tabular-nums text-brand-400">{company.intentScore}<span className="ml-0.5 font-medium text-ink-500">/100</span></span>
                 </span>
               </div>
               <div
-                className="h-2 overflow-hidden rounded-full bg-slate-100"
+                className="h-2 overflow-hidden rounded-full bg-surface-100"
                 role="img"
                 aria-label={`${company.name}: intent score ${company.intentScore} out of 100`}
               >
@@ -135,7 +135,7 @@ export function SalesRepresentativePerformanceChart({ representatives, state = '
                 <div className="space-y-1.5">
                   <div className="grid grid-cols-[minmax(0,1fr)_2rem] items-center gap-2">
                     <div
-                      className="h-2 overflow-hidden rounded-full bg-slate-100"
+                      className="h-2 overflow-hidden rounded-full bg-surface-100"
                       role="img"
                       aria-label={`${representative.name}: ${representative.assignedLeads} assigned leads`}
                     >
@@ -145,7 +145,7 @@ export function SalesRepresentativePerformanceChart({ representatives, state = '
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_2rem] items-center gap-2">
                     <div
-                      className="h-2 overflow-hidden rounded-full bg-slate-100"
+                      className="h-2 overflow-hidden rounded-full bg-surface-100"
                       role="img"
                       aria-label={`${representative.name}: ${representative.convertedLeads} converted leads`}
                     >

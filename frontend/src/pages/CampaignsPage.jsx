@@ -19,9 +19,9 @@ const EMPTY_FORM = {
 }
 
 const STATUS_STYLE = {
-  Draft: 'bg-slate-100 text-slate-600 border-slate-200',
-  Active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  Completed: 'bg-brand-50 text-brand-700 border-brand-200',
+  Draft: 'bg-surface-100 text-ink-600 border-line',
+  Active: 'bg-emerald-100 text-emerald-400 border-emerald-600/35',
+  Completed: 'bg-brand-50 text-brand-400 border-brand-200',
 }
 
 function formatDate(val) {
@@ -205,12 +205,12 @@ export function CampaignsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-600/35 bg-rose-100 px-4 py-3 text-xs font-medium text-rose-400">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+        <div className="rounded-xl border border-emerald-600/35 bg-emerald-100 px-4 py-3 text-xs font-medium text-emerald-400">
           {feedback}
         </div>
       )}
@@ -234,7 +234,7 @@ export function CampaignsPage() {
                 value={form.campaignName}
                 onChange={(e) => setForm({ ...form, campaignName: e.target.value })}
                 placeholder="e.g., Q2 High-Intent Jewellery ERP"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -242,7 +242,7 @@ export function CampaignsPage() {
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               >
                 <option value="Draft">Draft</option>
                 <option value="Active">Active</option>
@@ -257,7 +257,7 @@ export function CampaignsPage() {
                 max="100"
                 value={form.minimumIntentScore}
                 onChange={(e) => setForm({ ...form, minimumIntentScore: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -267,7 +267,7 @@ export function CampaignsPage() {
                 value={form.targetIndustry}
                 onChange={(e) => setForm({ ...form, targetIndustry: e.target.value })}
                 placeholder="e.g., Jewellery Retail"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -277,7 +277,7 @@ export function CampaignsPage() {
                 value={form.targetLocation}
                 onChange={(e) => setForm({ ...form, targetLocation: e.target.value })}
                 placeholder="e.g., Mumbai"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -287,7 +287,7 @@ export function CampaignsPage() {
                   type="date"
                   value={form.startDate}
                   onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-2 text-xs text-ink-950"
+                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-2 text-xs text-ink-950"
                 />
               </label>
               <label className="block text-xs font-medium text-ink-700">
@@ -296,7 +296,7 @@ export function CampaignsPage() {
                   type="date"
                   value={form.endDate}
                   onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-2 text-xs text-ink-950"
+                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-2 text-xs text-ink-950"
                 />
               </label>
             </div>
@@ -305,7 +305,7 @@ export function CampaignsPage() {
               <select
                 value={form.targetMetric}
                 onChange={(e) => setForm({ ...form, targetMetric: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               >
                 <option value="">None</option>
                 <option value="targetedCompanies">Targeted Companies</option>
@@ -320,7 +320,7 @@ export function CampaignsPage() {
                 min="1"
                 value={form.targetValue}
                 onChange={(e) => setForm({ ...form, targetValue: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
           </div>
@@ -330,7 +330,7 @@ export function CampaignsPage() {
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-line-strong bg-white p-2.5 text-xs text-ink-950"
+              className="mt-1 w-full rounded-lg border border-line-strong bg-surface p-2.5 text-xs text-ink-950"
             />
           </label>
           <div className="flex justify-end">
@@ -358,7 +358,7 @@ export function CampaignsPage() {
             setSearchParams(next, { replace: true })
           }}
           placeholder="Search campaign name, industry, location..."
-          className="h-9 flex-1 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+          className="h-9 flex-1 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
         />
         <select
           value={statusFilter}
@@ -366,7 +366,7 @@ export function CampaignsPage() {
             setPage(1)
             setStatusFilter(e.target.value)
           }}
-          className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+          className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
         >
           <option value="">All Statuses</option>
           <option value="Draft">Draft</option>
@@ -400,7 +400,7 @@ export function CampaignsPage() {
                   <th className="px-5 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {visibleCampaigns.map((c) => {
                   const m = c.metrics || {}
                   return (
@@ -451,7 +451,7 @@ export function CampaignsPage() {
                               <button
                                 type="button"
                                 onClick={() => openEdit(c)}
-                                className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100"
+                                className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-400 hover:bg-brand-100"
                               >
                                 Edit
                               </button>
@@ -476,7 +476,7 @@ export function CampaignsPage() {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(c._id)}
-                                  className="rounded-md border border-rose-200 px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
+                                  className="rounded-md border border-rose-600/35 px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-100"
                                 >
                                   Delete
                                 </button>
@@ -493,7 +493,7 @@ export function CampaignsPage() {
           </div>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white px-5 py-3 text-xs text-ink-500">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-5 py-3 text-xs text-ink-500">
           <span>
             Page <strong className="text-ink-900">{meta.page}</strong> of{' '}
             <strong className="text-ink-900">{meta.totalPages}</strong> ({meta.total} campaigns)

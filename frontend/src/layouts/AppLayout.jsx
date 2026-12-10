@@ -233,7 +233,7 @@ export function AppLayout() {
       )}
 
       <div className="flex min-h-screen min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-[70px] shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-4 border-b border-sidebar-border bg-sidebar/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               ref={menuTriggerRef}
@@ -242,14 +242,14 @@ export function AppLayout() {
               aria-label="Open navigation"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
-              className="grid size-9 shrink-0 place-items-center rounded-xl border border-line-strong text-ink-700 hover:bg-canvas lg:hidden"
+              className="grid size-9 shrink-0 place-items-center rounded-xl border border-line-strong bg-surface text-ink-700 hover:bg-surface-50 lg:hidden"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-5">
                 <path d="M4 7h16M4 12h16M4 17h16" />
               </svg>
             </button>
 
-            <form onSubmit={handleGlobalSearch} className="relative w-full max-w-[420px]">
+            <form onSubmit={handleGlobalSearch} className="relative w-full max-w-[380px]">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
@@ -268,23 +268,35 @@ export function AppLayout() {
                 aria-label="Search companies and workspace"
                 value={globalQuery}
                 onChange={(e) => setGlobalQuery(e.target.value)}
-                placeholder={user?.role === 'Marketing Manager' ? 'Search campaigns or target accounts...' : 'Search companies, contacts...'}
-                className="h-10 w-full rounded-xl border border-line bg-canvas/80 pl-10 pr-4 text-sm text-ink-950 placeholder:text-ink-400 transition-colors focus:border-brand-500 focus:bg-white focus:outline-none"
+                placeholder={user?.role === 'Marketing Manager' ? 'Search campaigns or target accounts...' : 'Search'}
+                className="h-9 w-full rounded-xl border border-line bg-surface-50 pl-10 pr-4 text-xs text-ink-950 placeholder:text-ink-400 transition-colors focus:border-brand-500 focus:bg-surface focus:outline-none"
               />
             </form>
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
+            <div className="hidden items-center gap-2 rounded-xl border border-line bg-surface-50 px-3 py-1.5 sm:flex">
+              <span className="grid size-5 place-items-center rounded-md bg-brand-600/25 text-[10px] font-bold text-brand-400">
+                MP
+              </span>
+              <span className="text-xs font-medium text-ink-800">{user?.role}</span>
+              {unreadCount > 0 && (
+                <span className="grid size-4 place-items-center rounded-full bg-rose-600 text-[9px] font-bold text-white">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </div>
+
             <Link
               to="/notifications"
               aria-label={`Notifications (${unreadCount} unread)`}
-              className="relative grid size-10 place-items-center rounded-full text-ink-700 transition-colors hover:bg-canvas hover:text-brand-700"
+              className="relative grid size-9 place-items-center rounded-xl text-ink-600 transition-colors hover:bg-surface-50 hover:text-white"
             >
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4" />
               </svg>
               {unreadCount > 0 && (
-                <span className="absolute right-1 top-1 grid min-w-4.5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-4 text-white ring-2 ring-white">
+                <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[9px] font-bold leading-4 text-white ring-2 ring-sidebar">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}
@@ -297,12 +309,12 @@ export function AppLayout() {
                 aria-expanded={menuOpen}
                 aria-label="Account menu"
                 onClick={() => setMenuOpen((o) => !o)}
-                className="flex items-center gap-2 rounded-full p-0.5 transition-shadow hover:ring-2 hover:ring-brand-500/25"
+                className="flex items-center gap-2 rounded-full p-0.5 transition-shadow hover:ring-2 hover:ring-brand-500/35"
               >
                 {user?.avatarUrl ? (
-                  <img src={user.avatarUrl} alt="" className="size-9 rounded-full object-cover ring-1 ring-line-strong" />
+                  <img src={user.avatarUrl} alt="" className="size-8 rounded-full object-cover ring-1 ring-line-strong" />
                 ) : (
-                  <span className="grid size-9 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 ring-1 ring-inset ring-brand-600/20">
+                  <span className="grid size-8 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-400 ring-1 ring-inset ring-brand-600/40">
                     {initials}
                   </span>
                 )}
@@ -311,23 +323,23 @@ export function AppLayout() {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-xl shadow-slate-900/10"
+                  className="absolute right-0 mt-2 w-56 rounded-2xl border border-line bg-surface p-2 shadow-2xl shadow-black/50"
                 >
                   <div className="border-b border-line px-3 py-2.5">
                     <p className="truncate text-sm font-semibold text-ink-950">{user?.name || 'User'}</p>
                     <p className="truncate text-xs text-ink-500">{user?.email}</p>
-                    <span className="mt-1 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-semibold text-brand-700">
+                    <span className="mt-1 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-semibold text-brand-400">
                       {user?.role}
                     </span>
                   </div>
                   <div className="py-1 text-xs font-medium text-ink-700">
-                    <Link to="/profile" role="menuitem" className="block rounded-lg px-3 py-2 hover:bg-canvas hover:text-brand-700">
+                    <Link to="/profile" role="menuitem" className="block rounded-lg px-3 py-2 hover:bg-surface-50 hover:text-white">
                       Profile
                     </Link>
-                    <Link to="/settings" role="menuitem" className="block rounded-lg px-3 py-2 hover:bg-canvas hover:text-brand-700">
+                    <Link to="/settings" role="menuitem" className="block rounded-lg px-3 py-2 hover:bg-surface-50 hover:text-white">
                       Settings
                     </Link>
-                    <Link to="/erp-demo" role="menuitem" className="block rounded-lg px-3 py-2 hover:bg-canvas hover:text-brand-700">
+                    <Link to="/erp-demo" role="menuitem" className="block rounded-lg px-3 py-2 hover:bg-surface-50 hover:text-white">
                       Jewellery ERP Signal Demo
                     </Link>
                   </div>
@@ -336,7 +348,7 @@ export function AppLayout() {
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
-                      className="w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                      className="w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-400 hover:bg-rose-100"
                     >
                       Sign out
                     </button>
@@ -351,7 +363,7 @@ export function AppLayout() {
           <Outlet />
         </main>
 
-        <footer className="border-t border-line bg-white/70 px-4 py-3.5 text-center text-xs text-ink-500 sm:px-6 lg:px-8">
+        <footer className="border-t border-line bg-sidebar/60 px-4 py-3.5 text-center text-xs text-ink-500 sm:px-6 lg:px-8">
           MarketPulse · B2B Sales &amp; Marketing Intelligence Platform
         </footer>
       </div>

@@ -89,7 +89,7 @@ export function AnalyticsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-line bg-white p-1">
+          <div className="inline-flex rounded-lg border border-line bg-surface p-1">
             {PRESETS.map((item) => (
               <button
                 key={item.id}
@@ -111,7 +111,7 @@ export function AnalyticsPage() {
               setStartDate(e.target.value)
             }}
             aria-label="Start date"
-            className="h-9 rounded-lg border border-line bg-white px-2.5 text-xs text-ink-800"
+            className="h-9 rounded-lg border border-line bg-surface px-2.5 text-xs text-ink-800"
           />
           <input
             type="date"
@@ -121,13 +121,13 @@ export function AnalyticsPage() {
               setEndDate(e.target.value)
             }}
             aria-label="End date"
-            className="h-9 rounded-lg border border-line bg-white px-2.5 text-xs text-ink-800"
+            className="h-9 rounded-lg border border-line bg-surface px-2.5 text-xs text-ink-800"
           />
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-600/35 bg-rose-100 px-4 py-3 text-xs font-medium text-rose-400">
           {error}
         </div>
       )}
@@ -264,7 +264,7 @@ export function AnalyticsPage() {
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-surface-100">
                     <div
-                      className="h-full rounded-full bg-emerald-500"
+                      className="h-full rounded-full bg-emerald-1000"
                       style={{ width: `${Math.round((ind.count / maxIndustryCount) * 100)}%` }}
                     />
                   </div>
@@ -282,7 +282,7 @@ export function AnalyticsPage() {
           {highIntent.length === 0 ? (
             <p className="mt-4 text-xs text-ink-500">No accounts have reached High Intent threshold yet.</p>
           ) : (
-            <div className="mt-3 divide-y divide-slate-100">
+            <div className="mt-3 divide-y divide-line">
               {highIntent.map((acc) => (
                 <div key={acc.companyId} className="flex items-center justify-between py-2.5 text-xs">
                   {!isMarketing ? (
@@ -292,7 +292,7 @@ export function AnalyticsPage() {
                   ) : (
                     <span className="font-semibold text-ink-950">{acc.name}</span>
                   )}
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-bold text-emerald-700">
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-bold text-emerald-400">
                     {acc.intentScore} / 100
                   </span>
                 </div>
@@ -312,7 +312,7 @@ export function AnalyticsPage() {
             {campPerf.length === 0 ? (
               <p className="mt-4 text-xs text-ink-500">No campaigns created yet.</p>
             ) : (
-              <div className="mt-3 divide-y divide-slate-100">
+              <div className="mt-3 divide-y divide-line">
                 {campPerf.map((c) => (
                   <div key={c.id} className="flex items-center justify-between py-2.5 text-xs">
                     <div>
@@ -335,7 +335,7 @@ export function AnalyticsPage() {
             {repPerf.length === 0 ? (
               <p className="mt-4 text-xs text-ink-500">No assigned representative lead performance data yet.</p>
             ) : (
-              <div className="mt-3 divide-y divide-slate-100">
+              <div className="mt-3 divide-y divide-line">
                 {repPerf.map((rep) => (
                   <div key={rep.representativeId} className="flex items-center justify-between py-2.5 text-xs">
                     <span className="font-semibold text-ink-950">{rep.name}</span>

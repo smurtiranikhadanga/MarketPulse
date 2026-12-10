@@ -23,10 +23,10 @@ export function NavLinkItem({ item, onNavigate, badge }) {
       end={item.path === '/dashboard' || item.path === '/'}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `group flex min-h-[42px] items-center justify-between rounded-xl px-3.5 py-2 text-[13.5px] font-medium transition-all duration-150 ${
+        `group flex min-h-[40px] items-center justify-between rounded-xl px-3.5 py-2 text-[13.5px] font-medium transition-all duration-150 ${
           isActive
-            ? 'bg-sidebar-active text-white shadow-md shadow-brand-600/30'
-            : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-white'
+            ? 'border border-brand-600/45 bg-gradient-to-r from-brand-600/35 to-brand-600/12 text-white shadow-sm shadow-brand-600/20'
+            : 'border border-transparent text-sidebar-muted hover:bg-sidebar-hover hover:text-white'
         }`
       }
     >
@@ -41,21 +41,37 @@ export function NavLinkItem({ item, onNavigate, badge }) {
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className={`mr-3 size-[18px] shrink-0 transition-colors ${
-                isActive ? 'text-white' : 'text-sidebar-muted/85 group-hover:text-white'
+              className={`mr-3 size-[17px] shrink-0 transition-colors ${
+                isActive ? 'text-brand-400' : 'text-sidebar-muted/80 group-hover:text-white'
               }`}
             >
               {navigationIcons[item.label]}
             </svg>
             <span className="truncate">{item.label}</span>
           </span>
-          {badge > 0 && (
-            <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-              isActive ? 'bg-white/20 text-white' : 'bg-brand-600/25 text-brand-100'
-            }`}>
-              {badge > 99 ? '99+' : badge}
-            </span>
-          )}
+          <span className="flex items-center gap-1.5">
+            {badge > 0 && (
+              <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                isActive ? 'bg-brand-600 text-white' : 'bg-brand-600/30 text-brand-400'
+              }`}>
+                {badge > 99 ? '99+' : badge}
+              </span>
+            )}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`size-3.5 shrink-0 transition-colors ${
+                isActive ? 'text-brand-400' : 'text-sidebar-muted/45 group-hover:text-sidebar-muted'
+              }`}
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </span>
         </>
       )}
     </NavLink>

@@ -18,13 +18,13 @@ const EMPTY_FORM = {
 }
 
 const STAGE_STYLE = {
-  New: 'bg-brand-50 text-brand-700 border-brand-200',
-  Contacted: 'bg-sky-50 text-sky-700 border-sky-200',
-  Qualified: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  Proposal: 'bg-amber-50 text-amber-700 border-amber-200',
-  Negotiation: 'bg-orange-50 text-orange-700 border-orange-200',
-  Converted: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-  Lost: 'bg-slate-100 text-slate-600 border-slate-200',
+  New: 'bg-brand-50 text-brand-400 border-brand-200',
+  Contacted: 'bg-azure-100 text-azure-600 border-azure-600/35',
+  Qualified: 'bg-emerald-100 text-emerald-400 border-emerald-600/35',
+  Proposal: 'bg-amber-100 text-amber-400 border-amber-600/35',
+  Negotiation: 'bg-amber-100 text-amber-400 border-amber-600/35',
+  Converted: 'bg-emerald-100 text-emerald-300 border-emerald-300',
+  Lost: 'bg-surface-100 text-ink-600 border-line',
 }
 
 function formatCurrency(val) {
@@ -271,12 +271,12 @@ export function ConnectedLeadsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-600/35 bg-rose-100 px-4 py-3 text-xs font-medium text-rose-400">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+        <div className="rounded-xl border border-emerald-600/35 bg-emerald-100 px-4 py-3 text-xs font-medium text-emerald-400">
           {feedback}
         </div>
       )}
@@ -304,7 +304,7 @@ export function ConnectedLeadsPage() {
                 disabled={Boolean(editingLeadId)}
                 value={form.companyId}
                 onChange={(e) => setForm({ ...form, companyId: e.target.value, contactId: '' })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 disabled:bg-slate-50"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 disabled:bg-surface-50"
               >
                 <option value="">Select company...</option>
                 {companies.map((c) => (
@@ -318,7 +318,7 @@ export function ConnectedLeadsPage() {
                 disabled={Boolean(editingLeadId)}
                 value={form.contactId}
                 onChange={(e) => setForm({ ...form, contactId: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 disabled:bg-slate-50"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 disabled:bg-surface-50"
               >
                 <option value="">Optional contact...</option>
                 {companyContacts.map((ct) => (
@@ -333,7 +333,7 @@ export function ConnectedLeadsPage() {
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               >
                 {leadStatuses.map((st) => (
                   <option key={st} value={st}>{st}</option>
@@ -347,7 +347,7 @@ export function ConnectedLeadsPage() {
                 min="0"
                 value={form.estimatedValue}
                 onChange={(e) => setForm({ ...form, estimatedValue: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -356,7 +356,7 @@ export function ConnectedLeadsPage() {
                 type="date"
                 value={form.followUpAt}
                 onChange={(e) => setForm({ ...form, followUpAt: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             {canAssignRep && (
@@ -365,7 +365,7 @@ export function ConnectedLeadsPage() {
                 <select
                   value={form.assignedToUserId}
                   onChange={(e) => setForm({ ...form, assignedToUserId: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
                 >
                   <option value="">Unassigned</option>
                   {salesReps.map((rep) => (
@@ -380,7 +380,7 @@ export function ConnectedLeadsPage() {
                 <select
                   value={form.campaignId}
                   onChange={(e) => setForm({ ...form, campaignId: e.target.value })}
-                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                  className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
                 >
                   <option value="">None</option>
                   {campaigns.map((camp) => (
@@ -398,7 +398,7 @@ export function ConnectedLeadsPage() {
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
                 placeholder="Context on enquiry, product interest, or next step..."
-                className="mt-1 w-full rounded-lg border border-line-strong bg-white p-2.5 text-xs text-ink-950"
+                className="mt-1 w-full rounded-lg border border-line-strong bg-surface p-2.5 text-xs text-ink-950"
               />
             </label>
           )}
@@ -424,7 +424,7 @@ export function ConnectedLeadsPage() {
               setStatusFilter('')
             }}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-              statusFilter === '' ? 'bg-brand-600 text-white' : 'bg-surface-100 text-ink-600 hover:bg-slate-200'
+              statusFilter === '' ? 'bg-brand-600 text-white' : 'bg-surface-100 text-ink-600 hover:bg-surface-100'
             }`}
           >
             All Stages
@@ -438,7 +438,7 @@ export function ConnectedLeadsPage() {
                 setStatusFilter(st)
               }}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
-                statusFilter === st ? 'bg-brand-600 text-white' : 'bg-surface-100 text-ink-600 hover:bg-slate-200'
+                statusFilter === st ? 'bg-brand-600 text-white' : 'bg-surface-100 text-ink-600 hover:bg-surface-100'
               }`}
             >
               {st}
@@ -452,7 +452,7 @@ export function ConnectedLeadsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter displayed leads by company, contact, rep..."
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600 sm:col-span-2"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600 sm:col-span-2"
           />
           <select
             value={companyFilter}
@@ -461,7 +461,7 @@ export function ConnectedLeadsPage() {
               setCompanyFilter(e.target.value)
             }}
             aria-label="Filter leads by company"
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
           >
             <option value="">All Companies</option>
             {companies.map((c) => (
@@ -497,7 +497,7 @@ export function ConnectedLeadsPage() {
                   <th className="px-5 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {filteredLeads.map((lead) => {
                   const compId = lead.companyId?._id || lead.companyId
                   const compName = lead.companyId?.companyName || 'Unknown account'
@@ -516,7 +516,7 @@ export function ConnectedLeadsPage() {
                         )}
                         <p className="mt-0.5 text-[11px] text-ink-500">{contactLabel}</p>
                         {lead.campaignId?.campaignName && (
-                          <span className="mt-1 inline-flex rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-medium text-brand-700">
+                          <span className="mt-1 inline-flex rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-medium text-brand-400">
                             Campaign: {lead.campaignId.campaignName}
                           </span>
                         )}
@@ -532,7 +532,7 @@ export function ConnectedLeadsPage() {
                             }`}
                           >
                             {leadStatuses.map((st) => (
-                              <option key={st} value={st} className="bg-white text-ink-900">
+                              <option key={st} value={st} className="bg-surface text-ink-900">
                                 {st}
                               </option>
                             ))}
@@ -565,7 +565,7 @@ export function ConnectedLeadsPage() {
                             <button
                               type="button"
                               onClick={() => openEdit(lead)}
-                              className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100"
+                              className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-400 hover:bg-brand-100"
                             >
                               Edit
                             </button>
@@ -580,7 +580,7 @@ export function ConnectedLeadsPage() {
           </div>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white px-5 py-3 text-xs text-ink-500">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-5 py-3 text-xs text-ink-500">
           <span>
             Page <strong className="text-ink-900">{meta.page}</strong> of{' '}
             <strong className="text-ink-900">{meta.totalPages}</strong> ({meta.total} leads)
@@ -647,7 +647,7 @@ export function ConnectedLeadsPage() {
                 value={noteDraft}
                 onChange={(e) => setNoteDraft(e.target.value)}
                 placeholder="Write a call summary, qualification update, or follow-up note..."
-                className="h-9 flex-1 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="h-9 flex-1 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
               <button
                 type="submit"

@@ -97,13 +97,13 @@ export function LandingPage() {
               <>
                 <Link
                   to="/login"
-                  className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-white/5 hover:text-white"
+                  className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-surface/5 hover:text-white"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-xl border border-white/15 px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-white/5 hover:text-white"
+                  className="rounded-xl border border-white/15 px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-surface/5 hover:text-white"
                 >
                   Register
                 </Link>
@@ -133,11 +133,11 @@ export function LandingPage() {
         {mobileMenuOpen && (
           <div className="space-y-3 border-t border-white/10 bg-[#111936] px-4 py-4 md:hidden">
             <div className="flex flex-col gap-1.5 text-sm font-medium text-slate-200">
-              <a href="#features" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/5">Features</a>
-              <a href="#pillars" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/5">Intelligence</a>
-              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/5">How It Works</a>
-              <a href="#jewellery-erp" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/5">Jewellery ERP</a>
-              <Link to="/erp-demo" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-white/5">Live ERP Demo</Link>
+              <a href="#features" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-surface/5">Features</a>
+              <a href="#pillars" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-surface/5">Intelligence</a>
+              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-surface/5">How It Works</a>
+              <a href="#jewellery-erp" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-surface/5">Jewellery ERP</a>
+              <Link to="/erp-demo" onClick={() => setMobileMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-surface/5">Live ERP Demo</Link>
             </div>
             <div className="flex flex-col gap-2 border-t border-white/10 pt-3">
               {user ? (
@@ -199,7 +199,7 @@ export function LandingPage() {
                   </div>
                   <Link
                     to="/login"
-                    className="inline-flex h-11 items-center rounded-xl border border-white/15 bg-white/[0.04] px-5 text-sm font-semibold text-white transition-colors hover:bg-white/[0.09]"
+                    className="inline-flex h-11 items-center rounded-xl border border-white/15 bg-surface/[0.04] px-5 text-sm font-semibold text-white transition-colors hover:bg-surface/[0.09]"
                   >
                     Email Sign In
                   </Link>
@@ -215,7 +215,7 @@ export function LandingPage() {
             </div>
 
             {googleError && (
-              <p role="alert" className="mx-auto mt-4 max-w-md rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+              <p role="alert" className="mx-auto mt-4 max-w-md rounded-xl border border-rose-500/30 bg-rose-1000/10 px-4 py-2.5 text-xs text-rose-200">
                 {googleError}
               </p>
             )}
@@ -234,21 +234,21 @@ export function LandingPage() {
               </div>
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="rounded-xl border border-white/10 bg-surface/[0.03] p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-brand-500">Account Intelligence</p>
                   <p className="mt-2 text-lg font-bold text-white">Unified Account Graph</p>
                   <p className="mt-1 text-xs leading-5 text-slate-400">
                     Links companies, contacts, leads, activities, campaigns, and tasks with team-level ownership.
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="rounded-xl border border-white/10 bg-surface/[0.03] p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-azure-600">Intent Scoring</p>
                   <p className="mt-2 text-lg font-bold text-white">0–100 Explainable</p>
                   <p className="mt-1 text-xs leading-5 text-slate-400">
                     Weighted page/enquiry signals capped at 100 while preserving raw event breakdowns.
                   </p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="rounded-xl border border-white/10 bg-surface/[0.03] p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600">Authorization</p>
                   <p className="mt-2 text-lg font-bold text-white">4 Server-Enforced Roles</p>
                   <p className="mt-1 text-xs leading-5 text-slate-400">
@@ -291,19 +291,19 @@ export function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-brand-500">Account Intelligence &amp; Lead Intent Scoring</p>
               <h3 className="mt-2 text-xl font-bold text-white">Transparent Buying Signal Attribution</h3>
               <p className="mt-3 text-sm leading-6 text-slate-300">
-                Every website interaction is recorded with a session ID and deduplicated via <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">sourceEventId</code>.
-                Raw activity points are preserved for auditability while the company&apos;s final score is normalized via <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">Math.min(rawPoints, 100)</code>.
+                Every website interaction is recorded with a session ID and deduplicated via <code className="rounded bg-surface/10 px-1.5 py-0.5 text-xs">sourceEventId</code>.
+                Raw activity points are preserved for auditability while the company&apos;s final score is normalized via <code className="rounded bg-surface/10 px-1.5 py-0.5 text-xs">Math.min(rawPoints, 100)</code>.
               </p>
               <div className="mt-5 grid grid-cols-3 gap-3 text-center text-xs">
                 <div className="rounded-xl border border-white/10 bg-[#0b1128] p-3">
                   <p className="font-bold text-slate-300">0–39</p>
                   <p className="mt-1 text-slate-400">Low Intent</p>
                 </div>
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
+                <div className="rounded-xl border border-amber-500/30 bg-amber-1000/10 p-3">
                   <p className="font-bold text-amber-400">40–69</p>
                   <p className="mt-1 text-amber-200">Medium Intent</p>
                 </div>
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-1000/10 p-3">
                   <p className="font-bold text-emerald-400">70–100</p>
                   <p className="mt-1 text-emerald-200">High Intent</p>
                 </div>
@@ -315,7 +315,7 @@ export function LandingPage() {
               <h3 className="mt-2 text-xl font-bold text-white">Targeted Outreach &amp; Executive Visibility</h3>
               <p className="mt-3 text-sm leading-6 text-slate-300">
                 Marketing Managers define target industry, location, and minimum intent score thresholds to populate
-                <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs">CampaignAccounts</code> without duplicating records.
+                <code className="rounded bg-surface/10 px-1.5 py-0.5 text-xs">CampaignAccounts</code> without duplicating records.
                 Dashboards and exportable reports aggregate real MongoDB pipelines scoped to each user&apos;s authorization level.
               </p>
               <div className="mt-5 flex flex-wrap gap-2 text-xs">
@@ -370,7 +370,7 @@ export function LandingPage() {
                 </Link>
                 <Link
                   to="/login"
-                  className="inline-flex h-11 items-center rounded-xl border border-white/15 px-5 text-sm font-semibold text-slate-200 hover:bg-white/5"
+                  className="inline-flex h-11 items-center rounded-xl border border-white/15 px-5 text-sm font-semibold text-slate-200 hover:bg-surface/5"
                 >
                   Sign In to Workspace
                 </Link>
@@ -415,7 +415,7 @@ export function LandingPage() {
               </Link>
               <Link
                 to="/register"
-                className="inline-flex h-11 items-center rounded-xl border border-white/15 px-6 text-sm font-semibold text-slate-200 hover:bg-white/5"
+                className="inline-flex h-11 items-center rounded-xl border border-white/15 px-6 text-sm font-semibold text-slate-200 hover:bg-surface/5"
               >
                 Create Sales Rep Account
               </Link>

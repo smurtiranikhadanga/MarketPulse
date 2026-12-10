@@ -194,12 +194,12 @@ export function ConnectedContactsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-600/35 bg-rose-100 px-4 py-3 text-xs font-medium text-rose-400">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+        <div className="rounded-xl border border-emerald-600/35 bg-emerald-100 px-4 py-3 text-xs font-medium text-emerald-400">
           {feedback}
         </div>
       )}
@@ -225,7 +225,7 @@ export function ConnectedContactsPage() {
                 required
                 value={form.companyId}
                 onChange={(e) => setForm({ ...form, companyId: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               >
                 <option value="">Select company...</option>
                 {companies.map((c) => (
@@ -240,7 +240,7 @@ export function ConnectedContactsPage() {
                 required
                 value={form.firstName}
                 onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -250,7 +250,7 @@ export function ConnectedContactsPage() {
                 required
                 value={form.lastName}
                 onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -259,7 +259,7 @@ export function ConnectedContactsPage() {
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -268,7 +268,7 @@ export function ConnectedContactsPage() {
                 type="text"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -278,7 +278,7 @@ export function ConnectedContactsPage() {
                 value={form.designation}
                 onChange={(e) => setForm({ ...form, designation: e.target.value })}
                 placeholder="e.g., Head of Operations"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
           </div>
@@ -305,7 +305,7 @@ export function ConnectedContactsPage() {
               setSearch(e.target.value)
             }}
             placeholder="Search name, email, phone, designation..."
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600 sm:col-span-2"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600 sm:col-span-2"
           />
           <div className="flex gap-2">
             <select
@@ -315,7 +315,7 @@ export function ConnectedContactsPage() {
                 setCompanyIdFilter(e.target.value)
               }}
               aria-label="Filter contacts by company"
-              className="h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+              className="h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
             >
               <option value="">All Companies</option>
               {companies.map((c) => (
@@ -365,7 +365,7 @@ export function ConnectedContactsPage() {
                   <th className="px-5 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {contacts.map((ct) => {
                   const compId = ct.companyId?._id || ct.companyId
                   const compName = ct.companyId?.companyName || 'Unknown account'
@@ -395,7 +395,7 @@ export function ConnectedContactsPage() {
                             <button
                               type="button"
                               onClick={() => openEdit(ct)}
-                              className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100"
+                              className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-400 hover:bg-brand-100"
                             >
                               Edit
                             </button>
@@ -422,7 +422,7 @@ export function ConnectedContactsPage() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(ct._id)}
-                                className="rounded-md border border-rose-200 px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
+                                className="rounded-md border border-rose-600/35 px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-100"
                               >
                                 Delete
                               </button>
@@ -438,7 +438,7 @@ export function ConnectedContactsPage() {
           </div>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white px-5 py-3 text-xs text-ink-500">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-5 py-3 text-xs text-ink-500">
           <span>
             Page <strong className="text-ink-900">{meta.page}</strong> of{' '}
             <strong className="text-ink-900">{meta.totalPages}</strong> ({meta.total} contacts)

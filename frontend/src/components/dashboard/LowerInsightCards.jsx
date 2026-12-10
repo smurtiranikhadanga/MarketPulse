@@ -12,7 +12,7 @@ function InsightCard({ title, icon, actionTo, actionLabel = 'View All', state, e
           <h2 className="truncate text-[15px] font-bold tracking-tight text-ink-950">{title}</h2>
         </div>
         {actionTo && (
-          <Link to={actionTo} className="shrink-0 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700">
+          <Link to={actionTo} className="shrink-0 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-400">
             {actionLabel} →
           </Link>
         )}

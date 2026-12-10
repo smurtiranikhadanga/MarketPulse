@@ -195,7 +195,7 @@ export function ActivitiesPage() {
             <button
               type="button"
               onClick={() => setShowAssociate((prev) => !prev)}
-              className="inline-flex h-9 items-center rounded-lg border border-line bg-white px-3.5 text-xs font-semibold text-ink-700 hover:bg-surface-50"
+              className="inline-flex h-9 items-center rounded-lg border border-line bg-surface px-3.5 text-xs font-semibold text-ink-700 hover:bg-surface-50"
             >
               {showAssociate ? 'Close Association' : 'Associate Visitor'}
             </button>
@@ -249,12 +249,12 @@ export function ActivitiesPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-600/35 bg-rose-100 px-4 py-3 text-xs font-medium text-rose-400">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+        <div className="rounded-xl border border-emerald-600/35 bg-emerald-100 px-4 py-3 text-xs font-medium text-emerald-400">
           {feedback}
         </div>
       )}
@@ -277,7 +277,7 @@ export function ActivitiesPage() {
                 value={associateForm.visitorId}
                 onChange={(e) => setAssociateForm({ ...associateForm, visitorId: e.target.value })}
                 placeholder="e.g., visitor-9412"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -286,7 +286,7 @@ export function ActivitiesPage() {
                 required
                 value={associateForm.companyId}
                 onChange={(e) => setAssociateForm({ ...associateForm, companyId: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               >
                 <option value="">Select company...</option>
                 {companies.map((c) => (
@@ -322,7 +322,7 @@ export function ActivitiesPage() {
               <select
                 value={recordForm.companyId}
                 onChange={(e) => setRecordForm({ ...recordForm, companyId: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               >
                 {isAdmin && <option value="">Anonymous Visitor Only</option>}
                 {companies.map((c) => (
@@ -335,7 +335,7 @@ export function ActivitiesPage() {
               <select
                 value={recordForm.eventType}
                 onChange={(e) => setRecordForm({ ...recordForm, eventType: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               >
                 {EVENT_TYPES.map((et) => (
                   <option key={et.value} value={et.value}>
@@ -352,7 +352,7 @@ export function ActivitiesPage() {
                 value={recordForm.visitedPage}
                 onChange={(e) => setRecordForm({ ...recordForm, visitedPage: e.target.value })}
                 placeholder="/pricing"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -362,7 +362,7 @@ export function ActivitiesPage() {
                 value={recordForm.visitorId}
                 onChange={(e) => setRecordForm({ ...recordForm, visitorId: e.target.value })}
                 placeholder="visitor-001"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
               />
             </label>
           </div>
@@ -397,12 +397,12 @@ export function ActivitiesPage() {
             value={filters.search}
             onChange={(e) => updateFilter('search', e.target.value)}
             placeholder="Search page path, visitorId, sessionId..."
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600 lg:col-span-2"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600 lg:col-span-2"
           />
           <select
             value={filters.eventType}
             onChange={(e) => updateFilter('eventType', e.target.value)}
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
           >
             <option value="">All Event Types</option>
             {EVENT_TYPES.map((et) => (
@@ -412,7 +412,7 @@ export function ActivitiesPage() {
           <select
             value={filters.companyId}
             onChange={(e) => updateFilter('companyId', e.target.value)}
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
           >
             <option value="">All Companies</option>
             {companies.map((c) => (
@@ -424,7 +424,7 @@ export function ActivitiesPage() {
             value={filters.startDate}
             onChange={(e) => updateFilter('startDate', e.target.value)}
             aria-label="Start date"
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950"
           />
           <div className="flex items-center justify-between gap-2">
             {isAdmin ? (
@@ -480,7 +480,7 @@ export function ActivitiesPage() {
                   {isAdmin && <th className="px-5 py-3 text-right font-semibold">Attribution</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {activities.map((act) => (
                   <tr key={act._id} className="transition hover:bg-surface-50/80">
                     <td className="px-5 py-3.5">
@@ -500,7 +500,7 @@ export function ActivitiesPage() {
                           {act.companyId.companyName || 'Linked Company'}
                         </Link>
                       ) : (
-                        <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                        <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-400">
                           Visitor: {act.visitorId || 'Anonymous'}
                         </span>
                       )}
@@ -510,7 +510,7 @@ export function ActivitiesPage() {
                     </td>
                     <td className="px-4 py-3.5 font-mono text-[11px] text-ink-700">{act.visitedPage}</td>
                     <td className="px-4 py-3.5">
-                      <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                      <span className="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-400">
                         +{act.pointsAwarded ?? 0}
                       </span>
                     </td>
@@ -524,7 +524,7 @@ export function ActivitiesPage() {
                               setAssociateForm((prev) => ({ ...prev, visitorId: act.visitorId }))
                               setShowAssociate(true)
                             }}
-                            className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100"
+                            className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-400 hover:bg-brand-100"
                           >
                             Associate
                           </button>
@@ -540,7 +540,7 @@ export function ActivitiesPage() {
           </div>
         )}
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white px-5 py-3 text-xs text-ink-500">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-5 py-3 text-xs text-ink-500">
           <span>
             Page <strong className="text-ink-900">{meta.page}</strong> of{' '}
             <strong className="text-ink-900">{meta.totalPages}</strong> ({meta.total} activities)

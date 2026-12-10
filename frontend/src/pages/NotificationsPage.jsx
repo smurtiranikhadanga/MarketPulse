@@ -7,11 +7,11 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useSocket } from '../context/SocketContext.jsx'
 
 const TYPE_STYLE = {
-  'High Intent': 'bg-orange-50 text-orange-700 border-orange-200',
-  'Lead Assigned': 'bg-brand-50 text-brand-700 border-brand-200',
-  'Task Due Soon': 'bg-amber-50 text-amber-700 border-amber-200',
-  'Task Overdue': 'bg-rose-50 text-rose-700 border-rose-200',
-  'Campaign Target Reached': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'High Intent': 'bg-amber-100 text-amber-400 border-amber-600/35',
+  'Lead Assigned': 'bg-brand-50 text-brand-400 border-brand-200',
+  'Task Due Soon': 'bg-amber-100 text-amber-400 border-amber-600/35',
+  'Task Overdue': 'bg-rose-100 text-rose-400 border-rose-600/35',
+  'Campaign Target Reached': 'bg-emerald-100 text-emerald-400 border-emerald-600/35',
 }
 
 function formatDateTime(val) {
@@ -103,8 +103,8 @@ export function NotificationsPage() {
             onClick={() => setUnreadOnly((prev) => !prev)}
             className={`h-9 rounded-lg border px-3.5 text-xs font-semibold transition ${
               unreadOnly
-                ? 'border-brand-600 bg-brand-50 text-brand-700'
-                : 'border-line bg-white text-ink-700 hover:bg-surface-50'
+                ? 'border-brand-600 bg-brand-50 text-brand-400'
+                : 'border-line bg-surface text-ink-700 hover:bg-surface-50'
             }`}
           >
             {unreadOnly ? 'Showing Unread Only' : 'Filter: All Notifications'}
@@ -121,7 +121,7 @@ export function NotificationsPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-600/35 bg-rose-100 px-4 py-3 text-xs font-medium text-rose-400">
           {error}
         </div>
       )}
@@ -139,7 +139,7 @@ export function NotificationsPage() {
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-line">
             {notifications.map((n) => {
               const isUnread = !n.readAt
               return (
@@ -151,7 +151,7 @@ export function NotificationsPage() {
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${TYPE_STYLE[n.type] || 'bg-slate-100 text-ink-700 border-line'}`}>
+                      <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${TYPE_STYLE[n.type] || 'bg-surface-100 text-ink-700 border-line'}`}>
                         {n.type}
                       </span>
                       <span className="text-[11px] text-ink-400">{formatDateTime(n.createdAt)}</span>
@@ -183,7 +183,7 @@ export function NotificationsPage() {
                       type="button"
                       disabled={busy}
                       onClick={() => handleMarkRead(n._id)}
-                      className="rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-brand-700 hover:bg-brand-50"
+                      className="rounded-lg border border-brand-200 bg-surface px-3 py-1.5 text-[11px] font-semibold text-brand-400 hover:bg-brand-50"
                     >
                       Mark Read
                     </button>

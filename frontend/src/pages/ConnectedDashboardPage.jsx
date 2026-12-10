@@ -83,8 +83,8 @@ export function ConnectedDashboardPage() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <label className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink-700 shadow-2xs">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4 text-ink-500">
+          <label className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-semibold text-ink-700">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-4 text-brand-400">
               <rect x="3" y="4" width="18" height="17" rx="2" />
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
@@ -92,7 +92,7 @@ export function ConnectedDashboardPage() {
               aria-label="Date range"
               value={rangeDays}
               onChange={(e) => setRangeDays(e.target.value)}
-              className="bg-transparent font-semibold text-ink-950 focus:outline-none"
+              className="bg-surface font-semibold text-ink-950 focus:outline-none"
             >
               <option value="7">Last 7 days</option>
               <option value="30">Last 30 days</option>
@@ -144,7 +144,7 @@ export function ConnectedDashboardPage() {
                   <p className="text-xs text-ink-500">Upcoming &amp; derived overdue follow-ups</p>
                 </div>
               </div>
-              <Link to="/tasks" className="text-xs font-semibold text-brand-600 hover:text-brand-700">
+              <Link to="/tasks" className="text-xs font-semibold text-brand-600 hover:text-brand-400">
                 Manage Tasks →
               </Link>
             </header>
@@ -152,7 +152,7 @@ export function ConnectedDashboardPage() {
               {tasks.length === 0 ? (
                 <p className="text-xs text-ink-500">No follow-up tasks scheduled.</p>
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-line">
                   {tasks.map((task) => (
                     <li key={task._id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                       <div className="min-w-0">
@@ -164,7 +164,7 @@ export function ConnectedDashboardPage() {
                       <span
                         className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                           task.displayStatus === 'Overdue'
-                            ? 'bg-rose-100 text-rose-600'
+                            ? 'bg-rose-100 text-rose-400'
                             : task.displayStatus === 'Completed'
                               ? 'bg-emerald-100 text-emerald-600'
                               : 'bg-amber-100 text-amber-600'
@@ -189,7 +189,7 @@ export function ConnectedDashboardPage() {
                 <p className="text-xs text-ink-500">Real-time account &amp; workflow alerts</p>
               </div>
             </div>
-            <Link to="/notifications" className="text-xs font-semibold text-brand-600 hover:text-brand-700">
+            <Link to="/notifications" className="text-xs font-semibold text-brand-600 hover:text-brand-400">
               View All →
             </Link>
           </header>
@@ -197,7 +197,7 @@ export function ConnectedDashboardPage() {
             {notifications.length === 0 ? (
               <p className="text-xs text-ink-500">No notifications yet.</p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-line">
                 {notifications.map((notif) => (
                   <li key={notif._id} className="flex items-start justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                     <div className="min-w-0">

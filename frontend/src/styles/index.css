@@ -1,48 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  /* Typography & Neutral Ink */
-  --color-ink-950: #161d31;
-  --color-ink-900: #29324a;
-  --color-ink-700: #475569;
-  --color-ink-500: #7c8499;
-  --color-ink-400: #9aa2b5;
+  /* Dark Obsidian Typography & Neutral Ink */
+  --color-ink-950: #f4f4fa;
+  --color-ink-900: #e7e6f4;
+  --color-ink-800: #d1cfe5;
+  --color-ink-700: #b8b6d0;
+  --color-ink-600: #9a98b6;
+  --color-ink-500: #8583a3;
+  --color-ink-400: #6b6987;
 
-  /* Primary Purple Accent (Enterprise B2B SaaS Reference Palette) */
-  --color-brand-700: #4c38c7;
-  --color-brand-600: #5f48ea;
-  --color-brand-500: #7c66f2;
-  --color-brand-100: #efecfd;
-  --color-brand-50: #f6f4fe;
+  /* Primary Purple Accent (Matching Dark Analytics Reference) */
+  --color-brand-700: #6644f0;
+  --color-brand-600: #7c5dfa;
+  --color-brand-500: #967dff;
+  --color-brand-400: #b19eff;
+  --color-brand-200: #453680;
+  --color-brand-100: #2e2554;
+  --color-brand-50: #211b3d;
 
   /* Supporting Semantic Accents */
-  --color-azure-600: #2e90fa;
-  --color-azure-100: #e8f3ff;
-  --color-emerald-600: #16b364;
-  --color-emerald-100: #e7f8ef;
-  --color-amber-600: #f79009;
-  --color-amber-100: #fef3e2;
-  --color-rose-600: #f04438;
-  --color-rose-100: #feeceb;
+  --color-azure-600: #3b9eff;
+  --color-azure-100: #172b47;
+  --color-emerald-600: #22c57e;
+  --color-emerald-100: #12362a;
+  --color-amber-600: #f59e0b;
+  --color-amber-100: #382714;
+  --color-rose-600: #f45858;
+  --color-rose-100: #3b1922;
 
-  /* Dark Navy Sidebar */
-  --color-sidebar: #111936;
-  --color-sidebar-deep: #0b1128;
-  --color-sidebar-border: rgba(255, 255, 255, 0.08);
-  --color-sidebar-muted: #98a4c4;
-  --color-sidebar-hover: rgba(255, 255, 255, 0.06);
-  --color-sidebar-active: #5f48ea;
+  /* Deep Charcoal-Violet Sidebar */
+  --color-sidebar: #13121e;
+  --color-sidebar-deep: #0e0d17;
+  --color-sidebar-border: #252338;
+  --color-sidebar-muted: #9a98b6;
+  --color-sidebar-hover: rgba(124, 93, 250, 0.12);
+  --color-sidebar-active: #7c5dfa;
 
-  /* Main Lavender-Grey Canvas & Card Surfaces */
-  --color-canvas: #f4f5fa;
-  --color-surface: #ffffff;
-  --color-line: #e8ecf4;
-  --color-line-strong: #d5dce8;
+  /* Dark Obsidian Canvas & Card Surfaces */
+  --color-canvas: #0d0c14;
+  --color-surface: #171624;
+  --color-surface-50: #1e1d2f;
+  --color-surface-100: #26243a;
+  --color-line: #27253a;
+  --color-line-strong: #373452;
 
   --font-sans: Inter, "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 :root {
+  color-scheme: dark;
   font-family: var(--font-sans);
   color: var(--color-ink-950);
   background: var(--color-canvas);
@@ -72,7 +79,7 @@ a:focus-visible,
 select:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--color-brand-600);
+  outline: 2px solid var(--color-brand-500);
   outline-offset: 2px;
 }
 
@@ -80,7 +87,7 @@ textarea:focus-visible {
   border-radius: 1rem;
   border: 1px solid var(--color-line);
   background-color: var(--color-surface);
-  box-shadow: 0 1px 2px rgba(17, 25, 54, 0.04);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .sidebar-scroll::-webkit-scrollbar {
@@ -92,10 +99,10 @@ textarea:focus-visible {
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(152, 164, 196, 0.22);
+  background: rgba(154, 152, 182, 0.22);
   border-radius: 9999px;
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(152, 164, 196, 0.4);
+  background: rgba(154, 152, 182, 0.4);
 }

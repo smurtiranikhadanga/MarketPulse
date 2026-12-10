@@ -70,7 +70,7 @@ export function LoginPage() {
         </div>
 
         {(error || oauthErrorMessage) && (
-          <div role="alert" className="mt-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200">
+          <div role="alert" className="mt-5 rounded-xl border border-rose-500/30 bg-rose-1000/10 px-4 py-3 text-xs font-medium text-rose-200">
             {error || oauthErrorMessage}
           </div>
         )}
@@ -118,9 +118,9 @@ export function LoginPage() {
         </form>
 
         <div className="my-5 flex items-center gap-3">
-          <span className="h-px flex-1 bg-white/10" />
+          <span className="h-px flex-1 bg-surface/10" />
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">or</span>
-          <span className="h-px flex-1 bg-white/10" />
+          <span className="h-px flex-1 bg-surface/10" />
         </div>
 
         <GoogleSignInButton onError={setError} redirectTo={redirectTo} />

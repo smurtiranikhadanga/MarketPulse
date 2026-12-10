@@ -1,13 +1,13 @@
 import { DashboardStateView } from './DashboardStateView.jsx'
 
 const defaultStages = [
-  { status: 'New', color: '#5f48ea', dotClass: 'bg-brand-600' },
-  { status: 'Contacted', color: '#2e90fa', dotClass: 'bg-azure-600' },
-  { status: 'Qualified', color: '#16b364', dotClass: 'bg-emerald-600' },
-  { status: 'Proposal', color: '#8b5cf6', dotClass: 'bg-violet-500' },
-  { status: 'Negotiation', color: '#06b6d4', dotClass: 'bg-cyan-500' },
-  { status: 'Converted', color: '#f79009', dotClass: 'bg-amber-600' },
-  { status: 'Lost', color: '#94a3b8', dotClass: 'bg-slate-400' },
+  { status: 'New', short: 'New' },
+  { status: 'Contacted', short: 'Cont' },
+  { status: 'Qualified', short: 'Qual' },
+  { status: 'Proposal', short: 'Prop' },
+  { status: 'Negotiation', short: 'Neg' },
+  { status: 'Converted', short: 'Conv' },
+  { status: 'Lost', short: 'Lost' },
 ]
 
 export function LeadDistributionChart({ distribution, state = 'unavailable', errorMessage }) {
@@ -25,109 +25,126 @@ export function LeadDistributionChart({ distribution, state = 'unavailable', err
 
   const stages = defaultStages.map((stage) => ({
     ...stage,
-    count: validDistribution || chartState === 'empty' ? (countsMap.get(stage.status) ?? 0) : null,
+    count: validDistribution || chartState === 'empty' ? (countsMap.get(stage.status) ?? 0) : 0,
   }))
 
-  const hasData = (validDistribution && distribution.length > 0 || chartState === 'empty')
-    && chartState !== 'loading'
-    && chartState !== 'error'
-  const total = hasData ? stages.reduce((sum, item) => sum + (item.count ?? 0), 0) : null
+  const total = stages.reduce((sum, item) => sum + item.count, 0)
+  const hasData = (validDistribution && distribution.length > 0) && chartState !== 'loading' && chartState !== 'error' && total > 0
 
-  const radius = 56
-  const circumference = 2 * Math.PI * radius
-  let cumulativeOffset = 0
+  const width = 560
+  const height = 220
+  const padLeft = 34
+  const padRight = 14
+  const padTop = 18
+  const padBottom = 28
+  const plotW = width - padLeft - padRight
+  const plotH = height - padTop - padBottom
+  const maxCount = Math.max(4, ...stages.map((s) => s.count))
 
-  const segments = hasData && total > 0
-    ? stages
-      .filter((stage) => (stage.count ?? 0) > 0)
-      .map((stage) => {
-        const fraction = stage.count / total
-        const dashLength = fraction * circumference
-        const dashOffset = -cumulativeOffset
-        cumulativeOffset += dashLength
-        return {
-          ...stage,
-          dashArray: `${dashLength} ${circumference - dashLength}`,
-          dashOffset,
-        }
-      })
-    : []
+  const bars = stages.map((stage, idx) => {
+    const slotW = plotW / stages.length
+    const barW = Math.min(20, slotW * 0.44)
+    const x = padLeft + idx * slotW + (slotW - barW) / 2
+    const barH = Math.max(stage.count > 0 ? 8 : 2, (stage.count / maxCount) * plotH)
+    const y = padTop + plotH - barH
+    return {
+      ...stage,
+      x,
+      cx: x + barW / 2,
+      y,
+      barW,
+      barH,
+    }
+  })
 
-  const visibleLegend = hasData && total > 0
-    ? stages.filter((s) => (s.count ?? 0) > 0)
-    : stages.slice(0, 4)
+  const linePath = bars.reduce((path, bar, idx) => {
+    if (idx === 0) return `M ${bar.cx} ${bar.y}`
+    const prev = bars[idx - 1]
+    const midX = (prev.cx + bar.cx) / 2
+    return `${path} C ${midX} ${prev.y}, ${midX} ${bar.y}, ${bar.cx} ${bar.y}`
+  }, '')
+
+  const yTicks = [0, 0.33, 0.66, 1].map((ratio) => ({
+    y: padTop + plotH - ratio * plotH,
+    label: Math.round(maxCount * ratio),
+  }))
 
   return (
-    <article className="mp-card flex min-w-0 flex-col xl:col-span-4">
-      <div className="flex items-center gap-2.5 px-6 pt-5 pb-3">
-        <span aria-hidden="true" className="grid size-7 place-items-center rounded-lg bg-brand-100 text-brand-600">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4">
-            <path d="M21 12A9 9 0 1 1 12 3v9h9Z" />
-          </svg>
+    <article className="mp-card flex flex-col p-5">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[15px] font-bold text-ink-950">Lead Distribution</h2>
+        <span className="text-[11px] font-semibold text-brand-400">
+          {total} total leads
         </span>
-        <h2 className="text-[15px] font-bold tracking-tight text-ink-950">Lead Distribution</h2>
-      </div>
+      </header>
 
-      <div className="flex flex-1 flex-col justify-center px-6 pb-6">
-        {chartState === 'loading' || chartState === 'error' ? (
-          <div className="flex min-h-[220px] items-center justify-center">
-            <DashboardStateView state={chartState} errorMessage={chartError} compact />
-          </div>
-        ) : hasData && total === 0 ? (
-          <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-dashed border-line bg-canvas/50 p-4">
-            <DashboardStateView state="empty" emptyMessage="No leads recorded yet." compact />
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
-            <div className="relative flex size-[154px] shrink-0 items-center justify-center">
-              <svg
-                role="img"
-                aria-label={hasData ? `Leads by status donut chart. Total leads: ${total}` : 'Leads by status chart'}
-                viewBox="0 0 156 156"
-                className="size-full -rotate-90"
-              >
-                <circle cx="78" cy="78" r={radius} fill="none" stroke="#edf1f7" strokeWidth="18" />
-                {segments.map((segment) => (
-                  <circle
-                    key={segment.status}
-                    cx="78"
-                    cy="78"
-                    r={radius}
-                    fill="none"
-                    stroke={segment.color}
-                    strokeWidth="18"
-                    strokeDasharray={segment.dashArray}
-                    strokeDashoffset={segment.dashOffset}
-                  />
-                ))}
-              </svg>
+      {!hasData ? (
+        <div className="mt-4">
+          <DashboardStateView
+            state={chartState === 'success' ? 'empty' : chartState}
+            title="Lead Distribution"
+            emptyTitle="No leads in pipeline yet"
+            emptyBody="Stage distribution bars will populate as leads move through your funnel."
+            errorMessage={chartError}
+          />
+        </div>
+      ) : (
+        <div className="mt-3">
+          <svg viewBox={`0 0 ${width} ${height}`} className="h-[220px] w-full overflow-visible">
+            <defs>
+              <linearGradient id="mpBarGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#967dff" />
+                <stop offset="100%" stopColor="#5b3fd9" stopOpacity="0.7" />
+              </linearGradient>
+            </defs>
 
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-2xl font-bold tracking-tight text-ink-950">{hasData ? total : '—'}</span>
-                <span className="text-[11px] font-medium text-ink-500">Total Leads</span>
-              </div>
-            </div>
+            {yTicks.map((tick, idx) => (
+              <g key={idx}>
+                <line
+                  x1={padLeft}
+                  x2={width - padRight}
+                  y1={tick.y}
+                  y2={tick.y}
+                  stroke="#27253a"
+                  strokeDasharray="3 3"
+                />
+                <text x={padLeft - 8} y={tick.y + 4} textAnchor="end" className="fill-ink-400 text-[10px]">
+                  {tick.label}
+                </text>
+              </g>
+            ))}
 
-            <dl className="w-full min-w-0 flex-1 space-y-2.5 text-xs">
-              {visibleLegend.map((stage) => {
-                const pct = hasData && total > 0 && stage.count !== null
-                  ? `${((stage.count / total) * 100).toFixed(1)}%`
-                  : '—'
+            {bars.map((bar) => (
+              <g key={bar.status}>
+                <rect
+                  x={bar.x}
+                  y={bar.y}
+                  width={bar.barW}
+                  height={bar.barH}
+                  rx="6"
+                  fill="url(#mpBarGrad)"
+                />
+                <text x={bar.cx} y={height - 6} textAnchor="middle" className="fill-ink-400 text-[10px]">
+                  {bar.short}
+                </text>
+              </g>
+            ))}
 
-                return (
-                  <div key={stage.status} className="flex items-center justify-between gap-2">
-                    <dt className="flex min-w-0 items-center gap-2 text-ink-700">
-                      <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${stage.dotClass}`} />
-                      <span className="truncate font-medium">{stage.status}</span>
-                    </dt>
-                    <dd className="shrink-0 font-bold text-ink-950">{pct}</dd>
-                  </div>
-                )
-              })}
-            </dl>
-          </div>
-        )}
-      </div>
+            <path d={linePath} fill="none" stroke="#b19eff" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
+            {bars.map((bar) => (
+              <circle
+                key={`pt-${bar.status}`}
+                cx={bar.cx}
+                cy={bar.y}
+                r="3.2"
+                fill="#171624"
+                stroke="#b19eff"
+                strokeWidth="2"
+              />
+            ))}
+          </svg>
+        </div>
+      )}
     </article>
   )
 }

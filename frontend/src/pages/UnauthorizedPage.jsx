@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 
 export function UnauthorizedPage() {
   return (
-    <section className="mx-auto max-w-lg rounded-2xl border border-line bg-white p-8 text-center shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wider text-rose-600">403 · Access Restricted</p>
+    <section className="mx-auto max-w-lg rounded-2xl border border-line bg-surface p-8 text-center shadow-sm">
+      <p className="text-xs font-semibold uppercase tracking-wider text-rose-400">403 · Access Restricted</p>
       <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink-950">You do not have permission</h1>
       <p className="mt-2 text-sm leading-6 text-ink-500">
         Your current role does not have access to this workspace area. Backend authorization enforces these boundaries.
@@ -17,7 +17,7 @@ export function UnauthorizedPage() {
         </Link>
         <Link
           to="/"
-          className="inline-flex h-10 items-center rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold text-ink-700 hover:bg-slate-50"
+          className="inline-flex h-10 items-center rounded-lg border border-line-strong bg-surface px-4 text-sm font-semibold text-ink-700 hover:bg-surface-50"
         >
           Home
         </Link>

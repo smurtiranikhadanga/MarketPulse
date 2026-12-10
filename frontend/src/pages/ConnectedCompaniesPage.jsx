@@ -20,20 +20,20 @@ const EMPTY_FORM = {
 }
 
 const STATUS_BADGE = {
-  Prospect: 'bg-blue-50 text-blue-700 border-blue-200',
-  Customer: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  Inactive: 'bg-slate-100 text-slate-600 border-slate-200',
+  Prospect: 'bg-azure-100 text-azure-600 border-azure-600/35',
+  Customer: 'bg-emerald-100 text-emerald-400 border-emerald-600/35',
+  Inactive: 'bg-surface-100 text-ink-600 border-line',
 }
 
 function getIntentBadge(score) {
   const band = classifyIntentScore(Number(score ?? 0))
   if (band === 'High') {
-    return { label: 'High Intent', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-500' }
+    return { label: 'High Intent', cls: 'bg-emerald-100 text-emerald-400 border-emerald-600/35', bar: 'bg-emerald-1000' }
   }
   if (band === 'Medium') {
-    return { label: 'Medium Intent', cls: 'bg-amber-50 text-amber-700 border-amber-200', bar: 'bg-amber-500' }
+    return { label: 'Medium Intent', cls: 'bg-amber-100 text-amber-400 border-amber-600/35', bar: 'bg-amber-1000' }
   }
-  return { label: 'Low Intent', cls: 'bg-slate-100 text-slate-600 border-slate-200', bar: 'bg-slate-400' }
+  return { label: 'Low Intent', cls: 'bg-surface-100 text-ink-600 border-line', bar: 'bg-slate-400' }
 }
 
 export function ConnectedCompaniesPage() {
@@ -269,12 +269,12 @@ export function ConnectedCompaniesPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="rounded-xl border border-rose-600/35 bg-rose-100 px-4 py-3 text-xs font-medium text-rose-400">
           {error}
         </div>
       )}
       {feedback && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+        <div className="rounded-xl border border-emerald-600/35 bg-emerald-100 px-4 py-3 text-xs font-medium text-emerald-400">
           {feedback}
         </div>
       )}
@@ -303,7 +303,7 @@ export function ConnectedCompaniesPage() {
                 value={form.companyName}
                 onChange={(e) => setForm({ ...form, companyName: e.target.value })}
                 placeholder="e.g., Shakti Jewellers Pvt Ltd"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -313,7 +313,7 @@ export function ConnectedCompaniesPage() {
                 value={form.industry}
                 onChange={(e) => setForm({ ...form, industry: e.target.value })}
                 placeholder="e.g., Jewellery Retail"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -323,7 +323,7 @@ export function ConnectedCompaniesPage() {
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
                 placeholder="e.g., Mumbai"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -333,7 +333,7 @@ export function ConnectedCompaniesPage() {
                 value={form.website}
                 onChange={(e) => setForm({ ...form, website: e.target.value })}
                 placeholder="https://example.com"
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -341,7 +341,7 @@ export function ConnectedCompaniesPage() {
               <select
                 value={form.companySize}
                 onChange={(e) => setForm({ ...form, companySize: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               >
                 <option value="">Unspecified</option>
                 <option value="Small">Small</option>
@@ -354,7 +354,7 @@ export function ConnectedCompaniesPage() {
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               >
                 <option value="Prospect">Prospect</option>
                 <option value="Customer">Customer</option>
@@ -368,7 +368,7 @@ export function ConnectedCompaniesPage() {
                 min="0"
                 value={form.employeeCount}
                 onChange={(e) => setForm({ ...form, employeeCount: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -378,7 +378,7 @@ export function ConnectedCompaniesPage() {
                 min="0"
                 value={form.annualRevenue}
                 onChange={(e) => setForm({ ...form, annualRevenue: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               />
             </label>
             <label className="block text-xs font-medium text-ink-700">
@@ -386,7 +386,7 @@ export function ConnectedCompaniesPage() {
               <select
                 value={form.assignedSalesRepId}
                 onChange={(e) => setForm({ ...form, assignedSalesRepId: e.target.value })}
-                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+                className="mt-1 h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
               >
                 <option value="">Unassigned</option>
                 {salesReps.map((rep) => (
@@ -401,7 +401,7 @@ export function ConnectedCompaniesPage() {
               rows={2}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="mt-1 w-full rounded-lg border border-line-strong bg-white p-2.5 text-xs text-ink-950 outline-none focus:border-brand-600"
+              className="mt-1 w-full rounded-lg border border-line-strong bg-surface p-2.5 text-xs text-ink-950 outline-none focus:border-brand-600"
             />
           </label>
           <div className="flex justify-end gap-2">
@@ -424,19 +424,19 @@ export function ConnectedCompaniesPage() {
             value={filters.search}
             onChange={(e) => handleFilterChange('search', e.target.value)}
             placeholder="Search company, industry, location..."
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600 lg:col-span-2"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600 lg:col-span-2"
           />
           <input
             type="text"
             value={filters.industry}
             onChange={(e) => handleFilterChange('industry', e.target.value)}
             placeholder="Industry"
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
           />
           <select
             value={filters.companySize}
             onChange={(e) => handleFilterChange('companySize', e.target.value)}
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
           >
             <option value="">All Sizes</option>
             <option value="Small">Small</option>
@@ -446,7 +446,7 @@ export function ConnectedCompaniesPage() {
           <select
             value={filters.status}
             onChange={(e) => handleFilterChange('status', e.target.value)}
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
           >
             <option value="">All Statuses</option>
             <option value="Prospect">Prospect</option>
@@ -456,7 +456,7 @@ export function ConnectedCompaniesPage() {
           <select
             value={filters.intentClassification}
             onChange={(e) => handleFilterChange('intentClassification', e.target.value)}
-            className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
+            className="h-9 rounded-lg border border-line-strong bg-surface px-3 text-xs text-ink-950 outline-none focus:border-brand-600"
           >
             <option value="">All Intent Tiers</option>
             <option value="High Intent">High Intent (70–100)</option>
@@ -472,7 +472,7 @@ export function ConnectedCompaniesPage() {
                 setFilters((prev) => ({ ...prev, sortBy, sortOrder }))
               }}
               aria-label="Sort companies"
-              className="h-9 w-full rounded-lg border border-line-strong bg-white px-2.5 text-xs text-ink-950 outline-none focus:border-brand-600"
+              className="h-9 w-full rounded-lg border border-line-strong bg-surface px-2.5 text-xs text-ink-950 outline-none focus:border-brand-600"
             >
               <option value="intentScore:desc">Intent: High → Low</option>
               <option value="intentScore:asc">Intent: Low → High</option>
@@ -517,7 +517,7 @@ export function ConnectedCompaniesPage() {
                   <th className="px-5 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {companies.map((c) => {
                   const score = Number(c.intentScore ?? 0)
                   const intent = getIntentBadge(score)
@@ -549,7 +549,7 @@ export function ConnectedCompaniesPage() {
                             {c.status || 'Prospect'}
                           </span>
                           {c.companySize && (
-                            <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-ink-600">
+                            <span className="inline-flex rounded-full bg-surface-100 px-2 py-0.5 text-[11px] font-medium text-ink-600">
                               {c.companySize}
                             </span>
                           )}
@@ -562,7 +562,7 @@ export function ConnectedCompaniesPage() {
                               <span>{score}</span>
                               <span className="text-ink-400">/100</span>
                             </div>
-                            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-100">
                               <div
                                 className={`h-full rounded-full ${intent.bar}`}
                                 style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
@@ -591,7 +591,7 @@ export function ConnectedCompaniesPage() {
                             <button
                               type="button"
                               onClick={() => openEdit(c)}
-                              className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-100"
+                              className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-400 hover:bg-brand-100"
                             >
                               Edit
                             </button>
@@ -618,7 +618,7 @@ export function ConnectedCompaniesPage() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(c._id)}
-                                className="rounded-md border border-rose-200 px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
+                                className="rounded-md border border-rose-600/35 px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-100"
                               >
                                 Delete
                               </button>
@@ -638,7 +638,7 @@ export function ConnectedCompaniesPage() {
         )}
 
         {/* Pagination footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white px-5 py-3 text-xs text-ink-500">
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-5 py-3 text-xs text-ink-500">
           <span>
             Showing page <strong className="text-ink-900">{meta.page}</strong> of{' '}
             <strong className="text-ink-900">{meta.totalPages}</strong> ({meta.total} accounts)
