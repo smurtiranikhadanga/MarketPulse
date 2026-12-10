@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { ROLES } from '../constants/enums.js'
 import {
   createCompany,
   deleteCompany,
@@ -7,17 +8,25 @@ import {
   updateCompany,
 } from '../controllers/companyController.js'
 import { authenticate } from '../middleware/auth.js'
-import { PERMISSIONS, requirePermission } from '../services/authorizationService.js'
+import { authorizeRoles } from '../middleware/authorizeRoles.js'
 
 const router = Router()
 
 router.use(authenticate)
 
-router.get('/', requirePermission(PERMISSIONS.COMPANIES_LIST), listCompanies)
-router.post('/', requirePermission(PERMISSIONS.COMPANIES_CREATE), createCompany)
-router.get('/:id', requirePermission(PERMISSIONS.COMPANIES_READ_DETAILS), getCompanyDetails)
-router.put('/:id', requirePermission(PERMISSIONS.COMPANIES_UPDATE), updateCompany)
-router.patch('/:id', requirePermission(PERMISSIONS.COMPANIES_UPDATE), updateCompany)
-router.delete('/:id', requirePermission(PERMISSIONS.COMPANIES_DELETE), deleteCompany)
+router.get(
+  '/',
+  authorizeRoles(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE, ROLES.MARKETING_MANAGER),
+  listCompanies,
+)
+router.post('/', authorizeRoles(ROLES.ADMIN, ROLES.SALES_MANAGER), createCompany)
+router.get(
+  '/:id',
+  authorizeRoles(ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE),
+  getCompanyDetails,
+)
+router.put('/:id', authorizeRoles(ROLES.ADMIN, ROLES.SALES_MANAGER), updateCompany)
+router.patch('/:id', authorizeRoles(ROLES.ADMIN, ROLES.SALES_MANAGER), updateCompany)
+router.delete('/:id', authorizeRoles(ROLES.ADMIN), deleteCompany)
 
 export { router as companyRouter }

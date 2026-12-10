@@ -13,7 +13,7 @@ import { recordActivity } from '../services/activityService.js'
 import { recalculateCompanyIntent } from '../services/intentService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
-import { assertRequiredString, assertValidObjectId, parsePagination } from '../validators/common.js'
+import { assertRequiredString, assertValidObjectId, escapeRegex, parsePagination } from '../validators/common.js'
 
 async function getScopeContextForUser(user) {
   if (user.role === ROLES.SALES_MANAGER) {
@@ -116,6 +116,24 @@ export const listActivities = asyncHandler(async (req, res) => {
 
   if (req.query.campaignId) {
     filter.campaignId = assertValidObjectId(req.query.campaignId, 'campaignId')
+  }
+
+  if (req.query.visitorOnly === 'true') {
+    if (req.user.role !== ROLES.ADMIN) {
+      throw new AppError('Only Admin users can view unassociated visitor activities.', 403)
+    }
+    filter.companyId = null
+  }
+
+  if (typeof req.query.search === 'string' && req.query.search.trim()) {
+    const regex = new RegExp(escapeRegex(req.query.search.trim()), 'i')
+    filter.$or = [{ visitedPage: regex }, { visitorId: regex }, { sessionId: regex }]
+  }
+
+  if (req.query.startDate || req.query.endDate) {
+    filter.occurredAt = {}
+    if (req.query.startDate) filter.occurredAt.$gte = new Date(req.query.startDate)
+    if (req.query.endDate) filter.occurredAt.$lte = new Date(req.query.endDate)
   }
 
   const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 25 })

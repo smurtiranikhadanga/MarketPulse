@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { DashboardStateView } from './DashboardStateView.jsx'
 
 function buildSmoothPath(points) {
@@ -14,11 +13,6 @@ function buildSmoothPath(points) {
   }, '')
 }
 
-/**
- * `series` is an ordered list of { label: string, leads: nonNegativeNumber,
- * converted: nonNegativeNumber }. Zero is a real count; omit series and pass
- * unavailable/empty state when no monthly data source exists or has records.
- */
 export function LeadTrendChart({ series, state = 'unavailable', errorMessage }) {
   const [hoveredIndex, setHoveredIndex] = useState(null)
 
@@ -33,21 +27,22 @@ export function LeadTrendChart({ series, state = 'unavailable', errorMessage }) 
   const chartState = state === 'loading' ? 'loading' : state === 'error' ? 'error' : hasInvalidSeries ? 'error' : state
   const chartError = hasInvalidSeries ? 'Monthly lead data does not match the expected format.' : errorMessage
   const hasSeries = validSeries && series.length > 0 && chartState !== 'loading' && chartState !== 'error'
+
   const width = 640
-  const height = 240
-  const padLeft = 42
+  const height = 236
+  const padLeft = 38
   const padRight = 18
-  const padTop = 18
+  const padTop = 20
   const padBottom = 30
   const plotWidth = width - padLeft - padRight
   const plotHeight = height - padTop - padBottom
 
   const maxValue = hasSeries
-    ? Math.max(10, ...series.flatMap((d) => [Number(d.leads) || 0, Number(d.converted) || 0]))
-    : 100
-
-  const niceMax = Math.ceil(maxValue / 10) * 10
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((ratio) => Math.round(niceMax * ratio))
+    ? Math.max(5, ...series.flatMap((d) => [Number(d.leads) || 0, Number(d.converted) || 0]))
+    : 10
+  const step = maxValue <= 10 ? 2 : Math.ceil(maxValue / 4)
+  const niceMax = step * 4
+  const yTicks = [0, 1, 2, 3, 4].map((i) => i * step)
 
   const mapPoints = (key) => {
     if (!hasSeries) return []
@@ -65,57 +60,50 @@ export function LeadTrendChart({ series, state = 'unavailable', errorMessage }) 
   const convertedPoints = mapPoints('converted')
   const leadPath = buildSmoothPath(leadPoints)
   const convertedPath = buildSmoothPath(convertedPoints)
-  const areaPath = convertedPoints.length > 1
-    ? `${convertedPath} L ${convertedPoints.at(-1).x} ${padTop + plotHeight} L ${convertedPoints[0].x} ${padTop + plotHeight} Z`
+  const areaPath = leadPoints.length > 1
+    ? `${leadPath} L ${leadPoints.at(-1).x} ${padTop + plotHeight} L ${leadPoints[0].x} ${padTop + plotHeight} Z`
     : ''
 
-  const activePoint = hoveredIndex !== null && hasSeries ? series[hoveredIndex] : null
+  const activeIndex = hoveredIndex !== null ? hoveredIndex : (hasSeries ? series.length - 1 : null)
+  const activePoint = activeIndex !== null && hasSeries ? series[activeIndex] : null
 
   return (
-    <article className="flex min-w-0 flex-col rounded-xl border border-line bg-white shadow-2xs xl:col-span-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+    <article className="mp-card flex min-w-0 flex-col xl:col-span-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-2">
         <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="h-4 w-1 rounded-full bg-brand-600" />
-          <div>
-            <h2 className="text-[15px] font-bold tracking-tight text-ink-950">Monthly Lead Generation</h2>
-            <p className="text-xs text-ink-500">New leads and conversions across reporting months</p>
-          </div>
+          <span aria-hidden="true" className="grid size-7 place-items-center rounded-lg bg-brand-100 text-brand-600">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-4">
+              <path d="M5 19V9m7 10V5m7 14v-7" />
+            </svg>
+          </span>
+          <h2 className="text-[15px] font-bold tracking-tight text-ink-950">Monthly Lead Generation</h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-4 text-xs font-medium text-ink-700">
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2.5 rounded-full bg-azure-600" />
-              Total Leads
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-600" />
-              Converted
-            </span>
-          </div>
-
-          <Link
-            to="/app/leads"
-            className="rounded-lg border border-line bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-500/40 hover:bg-brand-50 hover:text-brand-700"
-          >
-            View Leads
-          </Link>
+        <div className="flex items-center gap-4 text-xs font-medium text-ink-700">
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-600" />
+            Leads
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-brand-500/40" />
+            Converted
+          </span>
         </div>
       </div>
 
-      <div className="relative flex-1 p-5">
+      <div className="relative flex-1 px-5 pb-5 pt-2">
         {hasSeries ? (
           <div className="relative">
             <svg
               role="img"
               aria-label="Monthly lead generation trend chart"
               viewBox={`0 0 ${width} ${height}`}
-              className="h-[250px] w-full overflow-visible"
+              className="h-[240px] w-full overflow-visible"
             >
               <defs>
-                <linearGradient id="mpConvertedFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#845adf" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#845adf" stopOpacity="0.0" />
+                <linearGradient id="mpLeadAreaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#5f48ea" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#5f48ea" stopOpacity="0.01" />
                 </linearGradient>
               </defs>
 
@@ -123,88 +111,61 @@ export function LeadTrendChart({ series, state = 'unavailable', errorMessage }) 
                 const y = padTop + plotHeight - (tick / niceMax) * plotHeight
                 return (
                   <g key={tick}>
-                    <line
-                      x1={padLeft}
-                      y1={y}
-                      x2={width - padRight}
-                      y2={y}
-                      stroke="#edf1f7"
-                      strokeDasharray="3 3"
-                    />
-                    <text
-                      x={padLeft - 8}
-                      y={y + 4}
-                      textAnchor="end"
-                      className="fill-ink-500 text-[10px]"
-                    >
+                    <line x1={padLeft} y1={y} x2={width - padRight} y2={y} stroke="#edf1f7" />
+                    <text x={padLeft - 8} y={y + 4} textAnchor="end" className="fill-ink-500 text-[10.5px]">
                       {tick}
                     </text>
                   </g>
                 )
               })}
 
-              {areaPath && <path d={areaPath} fill="url(#mpConvertedFill)" />}
-
-              <path
-                d={leadPath}
-                fill="none"
-                stroke="#23b7e5"
-                strokeWidth="2.25"
-                strokeDasharray="5 4"
-                strokeLinecap="round"
-              />
+              {areaPath && <path d={areaPath} fill="url(#mpLeadAreaFill)" />}
 
               <path
                 d={convertedPath}
                 fill="none"
-                stroke="#845adf"
+                stroke="#a79bf6"
+                strokeWidth="2"
+                strokeDasharray="4 4"
+                strokeLinecap="round"
+              />
+
+              <path
+                d={leadPath}
+                fill="none"
+                stroke="#5f48ea"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
 
               {leadPoints.map((pt, idx) => (
                 <g key={pt.label}>
-                  <text
-                    x={pt.x}
-                    y={height - 6}
-                    textAnchor="middle"
-                    className="fill-ink-500 text-[10.5px]"
-                  >
+                  <text x={pt.x} y={height - 6} textAnchor="middle" className="fill-ink-500 text-[11px]">
                     {pt.label}
                   </text>
 
-                  {hoveredIndex === idx && (
-                    <line
-                      x1={pt.x}
-                      y1={padTop}
-                      x2={pt.x}
-                      y2={padTop + plotHeight}
-                      stroke="#cbd5e1"
-                      strokeDasharray="2 2"
-                    />
-                  )}
+                  <circle
+                    cx={convertedPoints[idx].x}
+                    cy={convertedPoints[idx].y}
+                    r={activeIndex === idx ? 4 : 2.5}
+                    fill="#ffffff"
+                    stroke="#a79bf6"
+                    strokeWidth="2"
+                  />
 
                   <circle
                     cx={pt.x}
                     cy={pt.y}
-                    r={hoveredIndex === idx ? 5 : 3}
+                    r={activeIndex === idx ? 5 : 3.2}
                     fill="#ffffff"
-                    stroke="#23b7e5"
-                    strokeWidth="2"
-                  />
-                  <circle
-                    cx={convertedPoints[idx].x}
-                    cy={convertedPoints[idx].y}
-                    r={hoveredIndex === idx ? 5 : 3}
-                    fill="#ffffff"
-                    stroke="#845adf"
-                    strokeWidth="2"
+                    stroke="#5f48ea"
+                    strokeWidth="2.5"
                   />
 
                   <rect
-                    x={pt.x - plotWidth / (series.length * 2)}
+                    x={pt.x - plotWidth / (Math.max(1, series.length) * 2)}
                     y={padTop}
-                    width={plotWidth / series.length}
+                    width={plotWidth / Math.max(1, series.length)}
                     height={plotHeight}
                     fill="transparent"
                     className="cursor-pointer"
@@ -222,58 +183,22 @@ export function LeadTrendChart({ series, state = 'unavailable', errorMessage }) 
             {activePoint && (
               <div
                 role="status"
-                className="pointer-events-none absolute right-4 top-2 rounded-lg border border-line bg-white/95 px-3 py-2 text-xs shadow-md backdrop-blur-xs"
+                className="pointer-events-none absolute right-4 top-2 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-brand-600/30"
               >
-                <p className="font-semibold text-ink-950">{activePoint.label}</p>
-                <p className="mt-1 flex items-center gap-2 text-ink-700">
-                  <span className="size-2 rounded-full bg-azure-600" />
-                  Total Leads: <strong className="text-ink-950">{activePoint.leads}</strong>
-                </p>
-                <p className="mt-0.5 flex items-center gap-2 text-ink-700">
-                  <span className="size-2 rounded-full bg-brand-600" />
-                  Converted: <strong className="text-ink-950">{activePoint.converted}</strong>
-                </p>
+                {activePoint.label}: {activePoint.leads} leads ({activePoint.converted} converted)
               </div>
             )}
           </div>
         ) : (
-          <div className="relative flex min-h-[250px] flex-col justify-between">
-            <svg
-              aria-hidden="true"
-              viewBox={`0 0 ${width} ${height}`}
-              className="h-[250px] w-full opacity-55"
-            >
-              {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
-                const y = padTop + plotHeight * ratio
-                return (
-                  <line
-                    key={ratio}
-                    x1={padLeft}
-                    y1={y}
-                    x2={width - padRight}
-                    y2={y}
-                    stroke="#e2e8f0"
-                    strokeDasharray="4 4"
-                  />
-                )
-              })}
-              <line x1={padLeft} y1={padTop} x2={padLeft} y2={padTop + plotHeight} stroke="#e2e8f0" />
-              <line x1={padLeft} y1={padTop + plotHeight} x2={width - padRight} y2={padTop + plotHeight} stroke="#cbd5e1" />
-            </svg>
-
-            <div className="absolute inset-0 flex items-center justify-center p-4">
-              <div className="rounded-xl border border-line bg-white/95 px-5 py-4 shadow-xs">
-                <DashboardStateView
-                  state={chartState}
-                  errorMessage={chartError}
-                  emptyMessage="No monthly lead records found yet."
-                />
-              </div>
-            </div>
+          <div className="flex min-h-[240px] items-center justify-center rounded-xl border border-dashed border-line bg-canvas/50 p-5">
+            <DashboardStateView
+              state={chartState}
+              errorMessage={chartError}
+              emptyMessage="No monthly lead records found yet."
+            />
           </div>
         )}
       </div>
     </article>
   )
 }
-

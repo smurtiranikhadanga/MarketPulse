@@ -2,42 +2,42 @@
 
 @theme {
   /* Typography & Neutral Ink */
-  --color-ink-950: #1e293b;
-  --color-ink-900: #333335;
+  --color-ink-950: #161d31;
+  --color-ink-900: #29324a;
   --color-ink-700: #475569;
-  --color-ink-500: #8c9097;
-  --color-ink-400: #94a3b8;
+  --color-ink-500: #7c8499;
+  --color-ink-400: #9aa2b5;
 
-  /* Primary Purple Accent (Ynex/Enterprise SaaS reference palette) */
-  --color-brand-700: #6b42c9;
-  --color-brand-600: #845adf;
-  --color-brand-500: #926ce5;
-  --color-brand-100: #f2edfc;
-  --color-brand-50: #f8f5fe;
+  /* Primary Purple Accent (Enterprise B2B SaaS Reference Palette) */
+  --color-brand-700: #4c38c7;
+  --color-brand-600: #5f48ea;
+  --color-brand-500: #7c66f2;
+  --color-brand-100: #efecfd;
+  --color-brand-50: #f6f4fe;
 
-  /* Supporting Category Accents */
-  --color-azure-600: #23b7e5;
-  --color-azure-100: #e6f7fc;
-  --color-emerald-600: #26bf94;
-  --color-emerald-100: #e7f8f3;
-  --color-amber-600: #f5b849;
-  --color-amber-100: #fef6e7;
-  --color-rose-600: #e6533c;
-  --color-rose-100: #fdece9;
+  /* Supporting Semantic Accents */
+  --color-azure-600: #2e90fa;
+  --color-azure-100: #e8f3ff;
+  --color-emerald-600: #16b364;
+  --color-emerald-100: #e7f8ef;
+  --color-amber-600: #f79009;
+  --color-amber-100: #fef3e2;
+  --color-rose-600: #f04438;
+  --color-rose-100: #feeceb;
 
   /* Dark Navy Sidebar */
-  --color-sidebar: #111c43;
-  --color-sidebar-deep: #0d1636;
-  --color-sidebar-border: #1e2b58;
-  --color-sidebar-muted: #a3aed0;
+  --color-sidebar: #111936;
+  --color-sidebar-deep: #0b1128;
+  --color-sidebar-border: rgba(255, 255, 255, 0.08);
+  --color-sidebar-muted: #98a4c4;
   --color-sidebar-hover: rgba(255, 255, 255, 0.06);
-  --color-sidebar-active: rgba(132, 90, 223, 0.18);
+  --color-sidebar-active: #5f48ea;
 
-  /* Main Canvas & Card Surfaces */
-  --color-canvas: #f0f1f7;
+  /* Main Lavender-Grey Canvas & Card Surfaces */
+  --color-canvas: #f4f5fa;
   --color-surface: #ffffff;
-  --color-line: #e9edf4;
-  --color-line-strong: #dce2ec;
+  --color-line: #e8ecf4;
+  --color-line-strong: #d5dce8;
 
   --font-sans: Inter, "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -61,18 +61,28 @@ body {
 }
 
 button,
-select {
+select,
+input,
+textarea {
   font: inherit;
 }
 
 button:focus-visible,
 a:focus-visible,
-select:focus-visible {
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
 }
 
-/* Subtle custom scrollbar for dark sidebar */
+.mp-card {
+  border-radius: 1rem;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 2px rgba(17, 25, 54, 0.04);
+}
+
 .sidebar-scroll::-webkit-scrollbar {
   width: 5px;
 }
@@ -82,11 +92,10 @@ select:focus-visible {
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(163, 174, 208, 0.2);
+  background: rgba(152, 164, 196, 0.22);
   border-radius: 9999px;
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(163, 174, 208, 0.38);
+  background: rgba(152, 164, 196, 0.4);
 }
-

@@ -39,8 +39,8 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#070b1e] px-4 py-12 text-white sm:px-6">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-white/10 bg-[#0d1433] p-7 shadow-2xl sm:p-8">
+    <div className="flex min-h-screen flex-col justify-center bg-[#0b1128] px-4 py-12 text-white sm:px-6">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-white/10 bg-[#111936] p-7 shadow-2xl sm:p-8">
         <div className="text-center">
           <Link to="/" className="mx-auto inline-flex items-center gap-2.5">
             <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-600/30">
@@ -71,7 +71,7 @@ export function RegisterPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Priya Sharma"
-              className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-[#070b1e] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-brand-500 focus:outline-none"
+              className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-[#0b1128] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-brand-500 focus:outline-none"
             />
           </div>
 
@@ -85,7 +85,7 @@ export function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="priya@company.com"
-              className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-[#070b1e] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-brand-500 focus:outline-none"
+              className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-[#0b1128] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-brand-500 focus:outline-none"
             />
           </div>
 
@@ -99,7 +99,7 @@ export function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Create a strong password"
-              className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-[#070b1e] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-brand-500 focus:outline-none"
+              className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-[#0b1128] px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-brand-500 focus:outline-none"
             />
           </div>
 

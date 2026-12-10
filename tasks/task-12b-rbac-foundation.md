@@ -306,3 +306,45 @@ The project owner approved all six RBAC decisions (**OWNER APPROVED**):
 - **Unassigned company/lead workflow:** Because `Sales Manager` is strictly restricted to `User.managerId === req.user._id` teams per Section 10, `Admin` must assign `managerId` on representatives and initial `assignedSalesRepId` / `assignedToUserId` on unassigned companies/leads.
 - **Unresolved pre-existing non-RBAC items:** Campaign attribution rules (Owner-Approved Decision 4, `campaignMetricsService.js` and `campaignId` references on `Activity`/`Lead`), the 24-hour repeated-visit suppression window in `activityService.js`, and company hard-deletion of `Activity`/`Task` records in `companyController.deleteCompany` remain unchanged and require separate owner review/tasking.
 - **Authorization helper consolidation:** `scopeService.js` and `authorizeRoles.js` from Task 12B.1 remain intact and tested alongside `authorizationService.js`; consolidating or keeping both can be decided during review.
+
+---
+
+## 13. Task 12B.2 — User, Company and Contact Authorization Implementation Record (2026-12-10)
+
+- **Status:** **IMPLEMENTED — OWNER REVIEW PENDING.**
+- **Scope:** Migrated User, Company, and Contact routes and controllers away from the conflicting `authorizationService.js` draft onto the Task 12B.1 authorization foundation (`authorizeRoles.js` and `scopeService.js`), enforced Marketing Manager's strict audience-only field allowlist on `GET /api/companies` and `403` on `GET /api/companies/:id`, enforced team/ownership isolation and mass-assignment guards, and added dedicated 7-persona RBAC integration tests.
+
+### Files Created and Modified
+- **Created:**
+  - `backend/tests/userCompanyContactRbac.test.js` — Focused 7-persona integration tests (`Admin`, `Sales Manager A`, `Sales Manager B`, `Rep A` & `Rep B` under Manager A, `Rep C` under Manager B, `Marketing Manager`) with assigned and unassigned companies covering Users, Companies, Contacts, and `scopeService` contact helpers.
+- **Modified:**
+  - `backend/src/services/scopeService.js` — Added `getContactScopeFilter(user)` and `assertContactAccess(contactOrId, actorUser)` reusing `getCompanyScopeFilter` and `assertCompanyAccess` (plus shared internal `getScopedCompanyIds` helper).
+  - `backend/src/routes/userRoutes.js`, `backend/src/controllers/userController.js` — Replaced `authorizationService` with `authorizeRoles`, `getUserScopeFilter`, and `assertManagedRepresentative`; prevented `req.query.role` from bypassing manager scope; enforced `403` defense-in-depth and mass-assignment rejection for `role`, `managerId`, `email`, `password`, `passwordHash`, `tokenVersion`, `authProvider`, and `googleSub` on Sales Manager updates.
+  - `backend/src/routes/companyRoutes.js`, `backend/src/controllers/companyController.js` — Replaced `authorizationService` with `authorizeRoles`, `getCompanyScopeFilter`, `getLeadScopeFilter`, `getTaskScopeFilter`, `assertCompanyAccess`, and `assertManagedRepresentative`; blocked `Marketing Manager` with `403` on `GET /api/companies/:id` and restricted `GET /api/companies` for `Marketing Manager` to explicit projection allowlist `_id companyName industry location companySize intentScore intentClassification` (disallowing `status` filtering and `annualRevenue` sorting); scoped nested `leads` and `tasks` on `GET /api/companies/:id` via `getLeadScopeFilter` and `getTaskScopeFilter`.
+  - `backend/src/routes/contactRoutes.js`, `backend/src/controllers/contactController.js` — Replaced `authorizationService` with `authorizeRoles`, `getContactScopeFilter`, `assertContactAccess`, and `assertCompanyAccess`; restricted `DELETE /api/contacts/:id` to `Admin` only and blocked `Marketing Manager` (`403`) on all contact endpoints.
+  - `tasks/task-12b-rbac-foundation.md`, `description.md` — Recorded Task 12B.2 implementation, endpoint changes, and verification results while preserving prior inspection and task records.
+
+### Endpoint Authorization Summary (Task 12B.2)
+- **`/api/users`:**
+  - `GET /api/users`: `Admin` (all users, optional filters), `Sales Manager` (strictly `role: Sales Representative` & `managerId: req.user._id`; ignores `req.query.role`), `Sales Rep` / `Marketing Manager` (`403`).
+  - `POST /api/users`, `DELETE /api/users/:id`: `Admin` only (`403` for all others).
+  - `PUT / PATCH /api/users/:id`: `Admin` (allowed fields `name`, `role`, `isActive`, `managerId`; cannot demote/deactivate self; system credential fields rejected `400`); `Sales Manager` (only team reps via `assertManagedRepresentative`, only `name` and `isActive`; sending `role`, `managerId`, `email`, `password`, `passwordHash`, `tokenVersion`, `authProvider`, `googleSub` returns `403`, and self/other-team targets return `403`).
+- **`/api/companies`:**
+  - `GET /api/companies`: `Admin` (all), `Sales Manager` (team-assigned reps only via `getCompanyScopeFilter`; unassigned excluded), `Sales Representative` (own assigned companies only), `Marketing Manager` (allowlisted audience projection `_id companyName industry location companySize intentScore intentClassification` only; `status` filter and `annualRevenue` sort ignored).
+  - `GET /api/companies/:id`: `Admin` (full details), `Sales Manager` (team companies + team-scoped nested `leads` and `tasks`), `Sales Representative` (own assigned companies + rep-assigned nested `leads` and `tasks` only), `Marketing Manager` (`403`).
+  - `POST / PUT / PATCH /api/companies`: `Admin` (all + optional rep), `Sales Manager` (must assign/reassign to active team rep via `assertManagedRepresentative`; unassigned or cross-team returns `403`; updates restricted to accessible team companies), `Sales Rep` / `Marketing Manager` (`403`).
+  - `DELETE /api/companies/:id`: `Admin` only (`403` for all others).
+- **`/api/contacts`:**
+  - `GET / POST / GET /:id / PUT /:id / PATCH /:id`: `Admin` (all), `Sales Manager` (contacts belonging to team-assigned companies only; cannot filter, create, read, edit, or move to unassigned/other-team companies), `Sales Representative` (contacts belonging to own assigned companies only; cannot move `companyId` outside assigned companies), `Marketing Manager` (`403`).
+  - `DELETE /api/contacts/:id`: `Admin` only (`403` for `Sales Manager`, `Sales Representative`, and `Marketing Manager`).
+
+### Verification Results (Task 12B.2)
+- Syntax checks (`node --check` on `scopeService.js`, `userRoutes.js`, `userController.js`, `companyRoutes.js`, `companyController.js`, `contactRoutes.js`, `contactController.js`) — **passed (`exit 0`)**.
+- `cd backend; node --test tests/userCompanyContactRbac.test.js` — **3 passed, 0 failed**.
+- `cd backend; node --test tests/auth.test.js` — **22 passed, 0 failed** (Task 12A auth behavior unchanged).
+- `cd backend; npm test` — **46 passed, 0 failed** across 6 suites (`auth.test.js`, `authorizationFoundation.test.js`, `marketpulse.test.js`, `rbac.test.js`, `userCompanyContactRbac.test.js`).
+- `cd frontend; npm test` — **28 passed, 0 failed**.
+- `cd frontend; npm run build` — **Passed** (`162 modules transformed`, built in `321ms`).
+
+### Remaining Work for Task 12B.3+
+- Remaining modules (`leadRoutes`/`leadController`, `taskRoutes`/`taskController`, `activityRoutes`/`activityController`, `campaignRoutes`/`campaignController`, `analyticsController`/`analyticsService`, `notificationService`) still reference the pre-existing `authorizationService.js` draft and should be migrated cleanly onto `authorizeRoles` and `scopeService` in **Task 12B.3 — Lead, Task and Activity Authorization** (and subsequent stages).

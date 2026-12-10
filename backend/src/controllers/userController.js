@@ -1,6 +1,6 @@
 import { ROLES, ROLE_VALUES } from '../constants/enums.js'
 import { User } from '../models/User.js'
-import { PERMISSIONS, assertPermission } from '../services/authorizationService.js'
+import { assertManagedRepresentative, getUserScopeFilter } from '../services/scopeService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
 import { hashPassword, validatePasswordStrength } from '../utils/password.js'
@@ -25,23 +25,24 @@ async function validateManagerReference(managerId, targetUserId = null) {
 }
 
 export const listUsers = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.USERS_LIST)
-
-  const filter = {}
-  if (req.user.role === ROLES.SALES_MANAGER) {
-    filter.role = ROLES.SALES_REPRESENTATIVE
-    filter.managerId = req.user._id
-  } else if (req.query.role && ROLE_VALUES.includes(req.query.role)) {
-    filter.role = req.query.role
+  if (![ROLES.ADMIN, ROLES.SALES_MANAGER].includes(req.user?.role)) {
+    throw new AppError('You do not have permission to list users.', 403)
   }
 
-  if (req.query.isActive === 'true') filter.isActive = true
-  if (req.query.isActive === 'false') filter.isActive = false
+  const conditions = [getUserScopeFilter(req.user)]
+  if (req.user.role === ROLES.ADMIN && req.query.role && ROLE_VALUES.includes(req.query.role)) {
+    conditions.push({ role: req.query.role })
+  }
+
+  if (req.query.isActive === 'true') conditions.push({ isActive: true })
+  if (req.query.isActive === 'false') conditions.push({ isActive: false })
 
   if (typeof req.query.search === 'string' && req.query.search.trim()) {
     const regex = new RegExp(escapeRegex(req.query.search.trim()), 'i')
-    filter.$or = [{ name: regex }, { email: regex }]
+    conditions.push({ $or: [{ name: regex }, { email: regex }] })
   }
+
+  const filter = conditions.length === 1 ? conditions[0] : { $and: conditions }
 
   const users = await User.find(filter)
     .populate('managerId', 'name email')
@@ -52,7 +53,9 @@ export const listUsers = asyncHandler(async (req, res) => {
 })
 
 export const createUser = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.USERS_CREATE)
+  if (req.user?.role !== ROLES.ADMIN) {
+    throw new AppError('Only Admins can create user accounts.', 403)
+  }
 
   const name = assertRequiredString(req.body.name, 'Name')
   const email = validateOptionalEmail(req.body.email, 'Email')
@@ -104,24 +107,47 @@ export const createUser = asyncHandler(async (req, res) => {
 })
 
 export const updateUser = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.USERS_UPDATE)
+  if (![ROLES.ADMIN, ROLES.SALES_MANAGER].includes(req.user?.role)) {
+    throw new AppError('You do not have permission to update users.', 403)
+  }
 
   const userId = assertValidObjectId(req.params.id, 'user ID')
+
+  if (req.user.role === ROLES.SALES_MANAGER) {
+    await assertManagedRepresentative(userId, req.user)
+
+    const forbiddenForManager = [
+      'role',
+      'managerId',
+      'email',
+      'password',
+      'passwordHash',
+      'tokenVersion',
+      'authProvider',
+      'googleSub',
+    ]
+    if (forbiddenForManager.some((field) => req.body[field] !== undefined)) {
+      throw new AppError(
+        'Sales Managers cannot modify protected user fields, roles, or manager assignments.',
+        403,
+      )
+    }
+  } else {
+    const forbiddenSystemFields = ['email', 'password', 'passwordHash', 'tokenVersion', 'authProvider', 'googleSub']
+    if (forbiddenSystemFields.some((field) => req.body[field] !== undefined)) {
+      throw new AppError('Protected credential or identity fields cannot be modified via this endpoint.', 400)
+    }
+  }
+
   const target = await User.findById(userId).select('+tokenVersion')
   if (!target) {
     throw new AppError('User not found.', 404)
   }
 
   if (req.user.role === ROLES.SALES_MANAGER) {
-    if (target.role !== ROLES.SALES_REPRESENTATIVE || String(target.managerId) !== String(req.user._id)) {
-      throw new AppError('Sales Managers can only manage Sales Representatives assigned to their team.', 403)
+    if (req.body.name !== undefined) {
+      target.name = assertRequiredString(req.body.name, 'Name')
     }
-
-    const forbiddenForManager = ['role', 'managerId', 'name', 'email', 'password', 'passwordHash', 'tokenVersion', 'authProvider', 'googleSub']
-    if (forbiddenForManager.some((field) => req.body[field] !== undefined)) {
-      throw new AppError('Sales Managers may only update active status for their assigned team representatives.', 403)
-    }
-
     if (req.body.isActive !== undefined) {
       if (typeof req.body.isActive !== 'boolean') {
         throw new AppError('isActive must be a boolean.', 400)
@@ -173,7 +199,9 @@ export const updateUser = asyncHandler(async (req, res) => {
 })
 
 export const deactivateUser = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.USERS_DEACTIVATE)
+  if (req.user?.role !== ROLES.ADMIN) {
+    throw new AppError('Only Admins can deactivate user accounts.', 403)
+  }
 
   const userId = assertValidObjectId(req.params.id, 'user ID')
   if (String(userId) === String(req.user._id)) {

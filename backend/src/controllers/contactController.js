@@ -1,14 +1,11 @@
 import { ROLES } from '../constants/enums.js'
-import { Company } from '../models/Company.js'
 import { Contact } from '../models/Contact.js'
 import { Lead } from '../models/Lead.js'
 import {
-  PERMISSIONS,
   assertCompanyAccess,
-  assertPermission,
-  getSalesManagerTeamContext,
-  getSalesRepCompanyContext,
-} from '../services/authorizationService.js'
+  assertContactAccess,
+  getContactScopeFilter,
+} from '../services/scopeService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
 import { sendSuccess } from '../utils/apiResponse.js'
 import {
@@ -20,61 +17,41 @@ import {
   validateOptionalEmail,
 } from '../validators/common.js'
 
-async function getScopeContextForUser(user) {
-  if (user.role === ROLES.SALES_MANAGER) {
-    return getSalesManagerTeamContext(user._id)
-  }
-  if (user.role === ROLES.SALES_REPRESENTATIVE) {
-    return getSalesRepCompanyContext(user._id)
-  }
-  return null
-}
-
-async function assertCompanyExistsAndAllowed(companyId, user, scopeContext) {
-  assertValidObjectId(companyId, 'companyId')
-  const company = await Company.findById(companyId).select('assignedSalesRepId companyName')
-  if (!company) {
-    throw new AppError('Referenced company not found.', 404)
-  }
-  assertCompanyAccess(
-    company,
-    user,
-    scopeContext,
-    'You do not have access to contacts for this company.',
-  )
-  return company
-}
+const CONTACT_ALLOWED_ROLES = [
+  ROLES.ADMIN,
+  ROLES.SALES_MANAGER,
+  ROLES.SALES_REPRESENTATIVE,
+]
 
 export const listContacts = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.CONTACTS_READ)
-
-  const filter = {}
-  const scopeContext = await getScopeContextForUser(req.user)
-
-  if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
-    filter.companyId = { $in: scopeContext.companyIds }
-  } else if (req.user.role === ROLES.SALES_MANAGER) {
-    filter.companyId = { $in: scopeContext.teamCompanyIds }
+  if (!CONTACT_ALLOWED_ROLES.includes(req.user?.role)) {
+    throw new AppError('You do not have permission to view contacts.', 403)
   }
+
+  const conditions = [await getContactScopeFilter(req.user)]
 
   if (req.query.companyId) {
     assertValidObjectId(req.query.companyId, 'companyId')
     if (req.user.role !== ROLES.ADMIN) {
-      await assertCompanyExistsAndAllowed(req.query.companyId, req.user, scopeContext)
+      await assertCompanyAccess(req.query.companyId, req.user)
     }
-    filter.companyId = req.query.companyId
+    conditions.push({ companyId: req.query.companyId })
   }
 
   if (typeof req.query.search === 'string' && req.query.search.trim()) {
     const regex = new RegExp(escapeRegex(req.query.search.trim()), 'i')
-    filter.$or = [
-      { firstName: regex },
-      { lastName: regex },
-      { email: regex },
-      { phone: regex },
-      { designation: regex },
-    ]
+    conditions.push({
+      $or: [
+        { firstName: regex },
+        { lastName: regex },
+        { email: regex },
+        { phone: regex },
+        { designation: regex },
+      ],
+    })
   }
+
+  const filter = conditions.length === 1 ? conditions[0] : { $and: conditions }
 
   const { page, limit, skip } = parsePagination(req.query)
 
@@ -95,12 +72,13 @@ export const listContacts = asyncHandler(async (req, res) => {
 })
 
 export const createContact = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.CONTACTS_WRITE)
+  if (!CONTACT_ALLOWED_ROLES.includes(req.user?.role)) {
+    throw new AppError('You do not have permission to create contacts.', 403)
+  }
 
-  const scopeContext = await getScopeContextForUser(req.user)
   const firstName = assertRequiredString(req.body.firstName, 'First name')
   const lastName = assertRequiredString(req.body.lastName, 'Last name')
-  const company = await assertCompanyExistsAndAllowed(req.body.companyId, req.user, scopeContext)
+  const company = await assertCompanyAccess(req.body.companyId, req.user)
 
   const email = validateOptionalEmail(req.body.email, 'Email')
   const phone = parseOptionalString(req.body.phone)
@@ -130,39 +108,33 @@ export const createContact = asyncHandler(async (req, res) => {
 })
 
 export const getContact = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.CONTACTS_READ)
+  if (!CONTACT_ALLOWED_ROLES.includes(req.user?.role)) {
+    throw new AppError('You do not have permission to view contacts.', 403)
+  }
 
   const contactId = assertValidObjectId(req.params.id, 'contact ID')
-  const contact = await Contact.findById(contactId).populate('companyId', 'companyName assignedSalesRepId').lean()
+  await assertContactAccess(contactId, req.user)
+
+  const contact = await Contact.findById(contactId)
+    .populate('companyId', 'companyName assignedSalesRepId')
+    .lean()
   if (!contact) {
     throw new AppError('Contact not found.', 404)
   }
-
-  const scopeContext = await getScopeContextForUser(req.user)
-  assertCompanyAccess(
-    { assignedSalesRepId: contact.companyId?.assignedSalesRepId },
-    req.user,
-    scopeContext,
-    'You do not have access to this contact.',
-  )
 
   return sendSuccess(res, { data: { contact } })
 })
 
 export const updateContact = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.CONTACTS_WRITE)
-
-  const contactId = assertValidObjectId(req.params.id, 'contact ID')
-  const contact = await Contact.findById(contactId)
-  if (!contact) {
-    throw new AppError('Contact not found.', 404)
+  if (!CONTACT_ALLOWED_ROLES.includes(req.user?.role)) {
+    throw new AppError('You do not have permission to update contacts.', 403)
   }
 
-  const scopeContext = await getScopeContextForUser(req.user)
-  await assertCompanyExistsAndAllowed(contact.companyId, req.user, scopeContext)
+  const contactId = assertValidObjectId(req.params.id, 'contact ID')
+  const contact = await assertContactAccess(contactId, req.user)
 
   if (req.body.companyId !== undefined && String(req.body.companyId) !== String(contact.companyId)) {
-    const newCompany = await assertCompanyExistsAndAllowed(req.body.companyId, req.user, scopeContext)
+    const newCompany = await assertCompanyAccess(req.body.companyId, req.user)
     contact.companyId = newCompany._id
   }
 
@@ -191,16 +163,15 @@ export const updateContact = asyncHandler(async (req, res) => {
 })
 
 export const deleteContact = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.CONTACTS_DELETE)
+  if (req.user?.role !== ROLES.ADMIN) {
+    throw new AppError('Only Admins can delete contacts.', 403)
+  }
 
   const contactId = assertValidObjectId(req.params.id, 'contact ID')
   const contact = await Contact.findById(contactId)
   if (!contact) {
     throw new AppError('Contact not found.', 404)
   }
-
-  const scopeContext = await getScopeContextForUser(req.user)
-  await assertCompanyExistsAndAllowed(contact.companyId, req.user, scopeContext)
 
   const linkedLead = await Lead.exists({ contactId })
   if (linkedLead) {

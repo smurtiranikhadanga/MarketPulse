@@ -1,18 +1,17 @@
-import { COMPANY_SIZES, COMPANY_STATUSES, ROLES } from '../constants/enums.js'
+import { COMPANY_SIZES, COMPANY_STATUSES, INTENT_CLASSIFICATION_VALUES, ROLES } from '../constants/enums.js'
 import { Activity } from '../models/Activity.js'
 import { CampaignAccount } from '../models/CampaignAccount.js'
 import { Company } from '../models/Company.js'
 import { Contact } from '../models/Contact.js'
 import { Lead } from '../models/Lead.js'
 import { Task } from '../models/Task.js'
-import { User } from '../models/User.js'
 import {
-  PERMISSIONS,
   assertCompanyAccess,
-  assertPermission,
-  getSalesManagerTeamContext,
-  isRepInManagerTeam,
-} from '../services/authorizationService.js'
+  assertManagedRepresentative,
+  getCompanyScopeFilter,
+  getLeadScopeFilter,
+  getTaskScopeFilter,
+} from '../services/scopeService.js'
 import { getCompanyIntentSummary } from '../services/intentService.js'
 import { serializeTask } from '../services/taskService.js'
 import { AppError, asyncHandler } from '../utils/errors.js'
@@ -26,66 +25,82 @@ import {
   validateOptionalUrl,
 } from '../validators/common.js'
 
-async function validateAssignedSalesRep(repId, actor, teamContext = null) {
+const MARKETING_AUDIENCE_FIELDS = '_id companyName industry location companySize intentScore intentClassification'
+
+async function validateAssignedSalesRep(repId, actor) {
   if (!repId) {
     if (actor?.role === ROLES.SALES_MANAGER) {
       throw new AppError('Sales Managers must assign companies to a Sales Representative on their team.', 403)
     }
     return null
   }
-  assertValidObjectId(repId, 'assignedSalesRepId')
-  const rep = await User.findById(repId).select('role isActive managerId')
-  if (!rep || !rep.isActive || rep.role !== ROLES.SALES_REPRESENTATIVE) {
-    throw new AppError('assignedSalesRepId must reference an active Sales Representative.', 400)
-  }
-  if (actor?.role === ROLES.SALES_MANAGER && !isRepInManagerTeam(rep._id, teamContext)) {
-    throw new AppError('Sales Managers can only assign companies to Sales Representatives on their team.', 403)
-  }
+  const rep = await assertManagedRepresentative(repId, actor, { requireActive: true })
   return rep._id
 }
 
 export const listCompanies = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.COMPANIES_LIST)
+  if (
+    ![
+      ROLES.ADMIN,
+      ROLES.SALES_MANAGER,
+      ROLES.SALES_REPRESENTATIVE,
+      ROLES.MARKETING_MANAGER,
+    ].includes(req.user?.role)
+  ) {
+    throw new AppError('You do not have permission to view companies.', 403)
+  }
 
-  const filter = {}
+  const isMarketingManager = req.user.role === ROLES.MARKETING_MANAGER
+  const conditions = []
 
-  if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
-    filter.assignedSalesRepId = req.user._id
-  } else if (req.user.role === ROLES.SALES_MANAGER) {
-    const teamContext = await getSalesManagerTeamContext(req.user._id)
-    filter.assignedSalesRepId = { $in: teamContext.teamRepIds }
+  if (!isMarketingManager) {
+    conditions.push(await getCompanyScopeFilter(req.user))
   }
 
   if (typeof req.query.search === 'string' && req.query.search.trim()) {
-    filter.companyName = new RegExp(escapeRegex(req.query.search.trim()), 'i')
+    conditions.push({ companyName: new RegExp(escapeRegex(req.query.search.trim()), 'i') })
   }
   if (typeof req.query.industry === 'string' && req.query.industry.trim()) {
-    filter.industry = req.query.industry.trim()
+    conditions.push({ industry: req.query.industry.trim() })
   }
   if (typeof req.query.location === 'string' && req.query.location.trim()) {
-    filter.location = new RegExp(escapeRegex(req.query.location.trim()), 'i')
+    conditions.push({ location: new RegExp(escapeRegex(req.query.location.trim()), 'i') })
   }
   if (typeof req.query.companySize === 'string' && COMPANY_SIZES.includes(req.query.companySize)) {
-    filter.companySize = req.query.companySize
+    conditions.push({ companySize: req.query.companySize })
   }
-  if (typeof req.query.status === 'string' && COMPANY_STATUSES.includes(req.query.status)) {
-    filter.status = req.query.status
+  if (!isMarketingManager && typeof req.query.status === 'string' && COMPANY_STATUSES.includes(req.query.status)) {
+    conditions.push({ status: req.query.status })
+  }
+  if (typeof req.query.intentClassification === 'string' && INTENT_CLASSIFICATION_VALUES.includes(req.query.intentClassification)) {
+    conditions.push({ intentClassification: req.query.intentClassification })
   }
 
+  const filter = conditions.length === 0
+    ? {}
+    : conditions.length === 1
+      ? conditions[0]
+      : { $and: conditions }
+
   const sortOrder = req.query.sortOrder === 'asc' ? 1 : -1
-  const sortMap = {
-    intentScore: { intentScore: sortOrder, createdAt: -1 },
-    annualRevenue: { annualRevenue: sortOrder, createdAt: -1 },
-    createdAt: { createdAt: sortOrder },
-  }
+  const sortMap = isMarketingManager
+    ? {
+        intentScore: { intentScore: sortOrder, createdAt: -1 },
+        createdAt: { createdAt: sortOrder },
+      }
+    : {
+        intentScore: { intentScore: sortOrder, createdAt: -1 },
+        annualRevenue: { annualRevenue: sortOrder, createdAt: -1 },
+        createdAt: { createdAt: sortOrder },
+      }
   const sort = sortMap[req.query.sortBy] || { createdAt: -1 }
 
   const { page, limit, skip } = parsePagination(req.query)
 
   const companyQuery = Company.find(filter)
-  if (req.user.role === ROLES.MARKETING_MANAGER) {
-    // Owner-Approved Decision 2: Marketing Manager receives minimum company metadata for campaign selection only
-    companyQuery.select('_id companyName industry location companySize status intentScore intentClassification')
+  if (isMarketingManager) {
+    // Owner-Approved Decision 2: Marketing Manager receives only minimum company metadata for campaign selection
+    companyQuery.select(MARKETING_AUDIENCE_FIELDS)
   } else {
     companyQuery.populate('assignedSalesRepId', 'name email')
   }
@@ -106,7 +121,9 @@ export const listCompanies = asyncHandler(async (req, res) => {
 })
 
 export const createCompany = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.COMPANIES_CREATE)
+  if (![ROLES.ADMIN, ROLES.SALES_MANAGER].includes(req.user?.role)) {
+    throw new AppError('You do not have permission to create companies.', 403)
+  }
 
   const companyName = assertRequiredString(req.body.companyName, 'Company name')
   const normalizedCompanyName = companyName.toLowerCase()
@@ -147,10 +164,7 @@ export const createCompany = asyncHandler(async (req, res) => {
     }
   }
 
-  const teamContext = req.user.role === ROLES.SALES_MANAGER
-    ? await getSalesManagerTeamContext(req.user._id)
-    : null
-  const assignedSalesRepId = await validateAssignedSalesRep(req.body.assignedSalesRepId, req.user, teamContext)
+  const assignedSalesRepId = await validateAssignedSalesRep(req.body.assignedSalesRepId, req.user)
 
   const company = await Company.create({
     companyName,
@@ -174,9 +188,13 @@ export const createCompany = asyncHandler(async (req, res) => {
 })
 
 export const getCompanyDetails = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.COMPANIES_READ_DETAILS)
+  if (![ROLES.ADMIN, ROLES.SALES_MANAGER, ROLES.SALES_REPRESENTATIVE].includes(req.user?.role)) {
+    throw new AppError('You do not have permission to view company CRM details.', 403)
+  }
 
   const companyId = assertValidObjectId(req.params.id, 'company ID')
+  await assertCompanyAccess(companyId, req.user)
+
   const company = await Company.findById(companyId)
     .populate('assignedSalesRepId', 'name email')
     .lean()
@@ -185,25 +203,13 @@ export const getCompanyDetails = asyncHandler(async (req, res) => {
     throw new AppError('Company not found.', 404)
   }
 
-  const teamContext = req.user.role === ROLES.SALES_MANAGER
-    ? await getSalesManagerTeamContext(req.user._id)
-    : null
+  const [leadScopeFilter, taskScopeFilter] = await Promise.all([
+    getLeadScopeFilter(req.user),
+    getTaskScopeFilter(req.user),
+  ])
 
-  assertCompanyAccess(
-    { assignedSalesRepId: company.assignedSalesRepId?._id || company.assignedSalesRepId },
-    req.user,
-    teamContext,
-  )
-
-  const leadFilter = { companyId }
-  const taskFilter = { companyId }
-  if (req.user.role === ROLES.SALES_REPRESENTATIVE) {
-    leadFilter.assignedToUserId = req.user._id
-    taskFilter.assignedToUserId = req.user._id
-  } else if (req.user.role === ROLES.SALES_MANAGER) {
-    leadFilter.assignedToUserId = { $in: teamContext.teamRepIds }
-    taskFilter.assignedToUserId = { $in: [...teamContext.teamRepIds, req.user._id] }
-  }
+  const leadFilter = { $and: [{ companyId }, leadScopeFilter] }
+  const taskFilter = { $and: [{ companyId }, taskScopeFilter] }
 
   const [contacts, leads, activities, intentSummary, rawTasks] = await Promise.all([
     Contact.find({ companyId }).sort({ lastName: 1, firstName: 1 }).lean(),
@@ -235,18 +241,12 @@ export const getCompanyDetails = asyncHandler(async (req, res) => {
 })
 
 export const updateCompany = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.COMPANIES_UPDATE)
-
-  const companyId = assertValidObjectId(req.params.id, 'company ID')
-  const company = await Company.findById(companyId)
-  if (!company) {
-    throw new AppError('Company not found.', 404)
+  if (![ROLES.ADMIN, ROLES.SALES_MANAGER].includes(req.user?.role)) {
+    throw new AppError('You do not have permission to update companies.', 403)
   }
 
-  const teamContext = req.user.role === ROLES.SALES_MANAGER
-    ? await getSalesManagerTeamContext(req.user._id)
-    : null
-  assertCompanyAccess(company, req.user, teamContext)
+  const companyId = assertValidObjectId(req.params.id, 'company ID')
+  const company = await assertCompanyAccess(companyId, req.user)
 
   if (req.body.companyName !== undefined) {
     const companyName = assertRequiredString(req.body.companyName, 'Company name')
@@ -303,7 +303,7 @@ export const updateCompany = asyncHandler(async (req, res) => {
   }
 
   if (req.body.assignedSalesRepId !== undefined) {
-    company.assignedSalesRepId = await validateAssignedSalesRep(req.body.assignedSalesRepId, req.user, teamContext)
+    company.assignedSalesRepId = await validateAssignedSalesRep(req.body.assignedSalesRepId, req.user)
   }
 
   await company.save()
@@ -314,7 +314,9 @@ export const updateCompany = asyncHandler(async (req, res) => {
 })
 
 export const deleteCompany = asyncHandler(async (req, res) => {
-  assertPermission(req.user, PERMISSIONS.COMPANIES_DELETE)
+  if (req.user?.role !== ROLES.ADMIN) {
+    throw new AppError('Only Admins can delete companies.', 403)
+  }
 
   const companyId = assertValidObjectId(req.params.id, 'company ID')
   const company = await Company.findById(companyId)

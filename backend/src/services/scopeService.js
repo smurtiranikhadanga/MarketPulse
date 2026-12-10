@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { ROLES, ROLE_VALUES } from '../constants/enums.js'
 import { Company } from '../models/Company.js'
+import { Contact } from '../models/Contact.js'
 import { Lead } from '../models/Lead.js'
 import { Task } from '../models/Task.js'
 import { User } from '../models/User.js'
@@ -127,6 +128,28 @@ export async function getTaskScopeFilter(user) {
   return DENY_ALL_FILTER
 }
 
+async function getScopedCompanyIds(user) {
+  const companyFilter = await getCompanyScopeFilter(user)
+  if (companyFilter === DENY_ALL_FILTER) return null
+
+  const scopedCompanies = await Company.find(companyFilter).select('_id').lean()
+  return scopedCompanies.map((company) => company._id)
+}
+
+/**
+ * Builds a MongoDB query filter for Contacts visible to `user`.
+ * Scoped through accessible Companies (Admin: all, Sales Manager: team companies, Sales Rep: assigned companies).
+ */
+export async function getContactScopeFilter(user) {
+  if (!isValidUserContext(user)) return DENY_ALL_FILTER
+  if (user.role === ROLES.ADMIN) return {}
+
+  const companyIds = await getScopedCompanyIds(user)
+  if (!companyIds || companyIds.length === 0) return DENY_ALL_FILTER
+
+  return { companyId: { $in: companyIds } }
+}
+
 /**
  * Builds a MongoDB query filter for Activities visible to `user`.
  * Only Admin may view visitor-only (`companyId: null`) activities.
@@ -135,12 +158,8 @@ export async function getActivityScopeFilter(user) {
   if (!isValidUserContext(user)) return DENY_ALL_FILTER
   if (user.role === ROLES.ADMIN) return {}
 
-  const companyFilter = await getCompanyScopeFilter(user)
-  if (companyFilter === DENY_ALL_FILTER) return DENY_ALL_FILTER
-
-  const scopedCompanies = await Company.find(companyFilter).select('_id').lean()
-  const companyIds = scopedCompanies.map((company) => company._id)
-  if (companyIds.length === 0) return DENY_ALL_FILTER
+  const companyIds = await getScopedCompanyIds(user)
+  if (!companyIds || companyIds.length === 0) return DENY_ALL_FILTER
 
   return { companyId: { $in: companyIds } }
 }
@@ -226,6 +245,28 @@ export async function assertCompanyAccess(companyOrId, actorUser) {
   }
 
   throw new AppError('You do not have access to this company.', 403)
+}
+
+/**
+ * Verifies that `contactOrId` exists (404 if missing) and belongs to a company accessible to `actorUser` (403 if denied).
+ */
+export async function assertContactAccess(contactOrId, actorUser) {
+  if (!isValidUserContext(actorUser)) {
+    throw new AppError('Authentication required.', 401)
+  }
+
+  const contactId = resolveObjectIdOrThrow(contactOrId, 'contact ID')
+  const contact = await Contact.findById(contactId)
+  if (!contact) {
+    throw new AppError('Contact not found.', 404)
+  }
+
+  if (actorUser.role === ROLES.ADMIN) {
+    return contact
+  }
+
+  await assertCompanyAccess(contact.companyId, actorUser)
+  return contact
 }
 
 /**

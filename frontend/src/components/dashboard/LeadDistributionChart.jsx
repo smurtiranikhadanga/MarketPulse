@@ -1,21 +1,15 @@
-import { Link } from 'react-router-dom'
 import { DashboardStateView } from './DashboardStateView.jsx'
 
 const defaultStages = [
-  { status: 'New', color: '#845adf', dotClass: 'bg-brand-600' },
-  { status: 'Contacted', color: '#23b7e5', dotClass: 'bg-azure-600' },
-  { status: 'Qualified', color: '#26bf94', dotClass: 'bg-emerald-600' },
-  { status: 'Proposal', color: '#f5b849', dotClass: 'bg-amber-600' },
-  { status: 'Negotiation', color: '#6366f1', dotClass: 'bg-indigo-500' },
-  { status: 'Converted', color: '#10b981', dotClass: 'bg-emerald-500' },
+  { status: 'New', color: '#5f48ea', dotClass: 'bg-brand-600' },
+  { status: 'Contacted', color: '#2e90fa', dotClass: 'bg-azure-600' },
+  { status: 'Qualified', color: '#16b364', dotClass: 'bg-emerald-600' },
+  { status: 'Proposal', color: '#8b5cf6', dotClass: 'bg-violet-500' },
+  { status: 'Negotiation', color: '#06b6d4', dotClass: 'bg-cyan-500' },
+  { status: 'Converted', color: '#f79009', dotClass: 'bg-amber-600' },
   { status: 'Lost', color: '#94a3b8', dotClass: 'bg-slate-400' },
 ]
 
-/**
- * `distribution` is a complete snapshot of { status, count } for recognized
- * assessment lead statuses. Counts must be non-negative numbers; omitted statuses
- * in a supplied snapshot are treated as zero. An omitted snapshot is unavailable.
- */
 export function LeadDistributionChart({ distribution, state = 'unavailable', errorMessage }) {
   const allowedStatuses = new Set(defaultStages.map((stage) => stage.status))
   const validDistribution = Array.isArray(distribution)
@@ -39,7 +33,7 @@ export function LeadDistributionChart({ distribution, state = 'unavailable', err
     && chartState !== 'error'
   const total = hasData ? stages.reduce((sum, item) => sum + (item.count ?? 0), 0) : null
 
-  const radius = 58
+  const radius = 56
   const circumference = 2 * Math.PI * radius
   let cumulativeOffset = 0
 
@@ -59,47 +53,40 @@ export function LeadDistributionChart({ distribution, state = 'unavailable', err
       })
     : []
 
-  return (
-    <article className="flex min-w-0 flex-col rounded-xl border border-line bg-white shadow-2xs xl:col-span-4">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="h-4 w-1 rounded-full bg-azure-600" />
-          <div>
-            <h2 className="text-[15px] font-bold tracking-tight text-ink-950">Leads by Status</h2>
-            <p className="text-xs text-ink-500">Pipeline stage distribution</p>
-          </div>
-        </div>
+  const visibleLegend = hasData && total > 0
+    ? stages.filter((s) => (s.count ?? 0) > 0)
+    : stages.slice(0, 4)
 
-        <Link
-          to="/app/leads"
-          className="text-xs font-semibold text-brand-700 transition-colors hover:text-brand-600"
-        >
-          View All →
-        </Link>
+  return (
+    <article className="mp-card flex min-w-0 flex-col xl:col-span-4">
+      <div className="flex items-center gap-2.5 px-6 pt-5 pb-3">
+        <span aria-hidden="true" className="grid size-7 place-items-center rounded-lg bg-brand-100 text-brand-600">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4">
+            <path d="M21 12A9 9 0 1 1 12 3v9h9Z" />
+          </svg>
+        </span>
+        <h2 className="text-[15px] font-bold tracking-tight text-ink-950">Lead Distribution</h2>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-5">
+      <div className="flex flex-1 flex-col justify-center px-6 pb-6">
         {chartState === 'loading' || chartState === 'error' ? (
-          <div className="flex min-h-[250px] items-center justify-center">
-            <DashboardStateView state={chartState} errorMessage={chartError} />
+          <div className="flex min-h-[220px] items-center justify-center">
+            <DashboardStateView state={chartState} errorMessage={chartError} compact />
+          </div>
+        ) : hasData && total === 0 ? (
+          <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-dashed border-line bg-canvas/50 p-4">
+            <DashboardStateView state="empty" emptyMessage="No leads recorded yet." compact />
           </div>
         ) : (
-          <>
-            <div className="relative mx-auto my-2 flex size-[156px] items-center justify-center">
+          <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-between">
+            <div className="relative flex size-[154px] shrink-0 items-center justify-center">
               <svg
                 role="img"
-                aria-label={hasData ? `Leads by status donut chart. Total leads: ${total}` : 'Leads by status chart: no data connected'}
+                aria-label={hasData ? `Leads by status donut chart. Total leads: ${total}` : 'Leads by status chart'}
                 viewBox="0 0 156 156"
                 className="size-full -rotate-90"
               >
-                <circle
-                  cx="78"
-                  cy="78"
-                  r={radius}
-                  fill="none"
-                  stroke="#eef1f7"
-                  strokeWidth="15"
-                />
+                <circle cx="78" cy="78" r={radius} fill="none" stroke="#edf1f7" strokeWidth="18" />
                 {segments.map((segment) => (
                   <circle
                     key={segment.status}
@@ -108,60 +95,39 @@ export function LeadDistributionChart({ distribution, state = 'unavailable', err
                     r={radius}
                     fill="none"
                     stroke={segment.color}
-                    strokeWidth="15"
+                    strokeWidth="18"
                     strokeDasharray={segment.dashArray}
                     strokeDashoffset={segment.dashOffset}
-                    strokeLinecap="butt"
                   />
                 ))}
               </svg>
 
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-2xl font-bold tracking-tight text-ink-950">{hasData ? total : '—'}</span>
                 <span className="text-[11px] font-medium text-ink-500">Total Leads</span>
-                <span className="mt-0.5 text-2xl font-bold tracking-tight text-ink-950">
-                  {hasData ? total : '—'}
-                </span>
               </div>
             </div>
 
-            {!hasData && (
-              <p className="mb-3 text-center text-xs text-ink-500">
-                {state === 'empty'
-                  ? 'No lead records available yet.'
-                  : 'Connect /api/analytics/dashboard to view stage percentages.'}
-              </p>
-            )}
-
-            <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-slate-100 pt-3.5 text-xs">
-              {stages.map((stage) => {
+            <dl className="w-full min-w-0 flex-1 space-y-2.5 text-xs">
+              {visibleLegend.map((stage) => {
                 const pct = hasData && total > 0 && stage.count !== null
-                  ? `${Math.round((stage.count / total) * 100)}%`
-                  : null
+                  ? `${((stage.count / total) * 100).toFixed(1)}%`
+                  : '—'
 
                 return (
                   <div key={stage.status} className="flex items-center justify-between gap-2">
-                    <dt className="flex min-w-0 items-center gap-1.5 text-ink-700">
-                      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${stage.dotClass}`} />
-                      <span className="truncate">{stage.status}</span>
+                    <dt className="flex min-w-0 items-center gap-2 text-ink-700">
+                      <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${stage.dotClass}`} />
+                      <span className="truncate font-medium">{stage.status}</span>
                     </dt>
-                    <dd className="shrink-0 font-semibold text-ink-950">
-                      {hasData ? (
-                        <>
-                          {stage.count}
-                          {pct && <span className="ml-1 font-normal text-ink-500">({pct})</span>}
-                        </>
-                      ) : (
-                        <span className="text-ink-400">—</span>
-                      )}
-                    </dd>
+                    <dd className="shrink-0 font-bold text-ink-950">{pct}</dd>
                   </div>
                 )
               })}
             </dl>
-          </>
+          </div>
         )}
       </div>
     </article>
   )
 }
-

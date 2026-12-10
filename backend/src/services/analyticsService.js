@@ -1,9 +1,10 @@
-import { LEAD_STATUSES, ROLES } from '../constants/enums.js'
+import { ACTIVITY_EVENT_TYPE_VALUES, LEAD_STATUSES, ROLES } from '../constants/enums.js'
 import { Activity } from '../models/Activity.js'
 import { Campaign } from '../models/Campaign.js'
 import { Company } from '../models/Company.js'
 import { Contact } from '../models/Contact.js'
 import { Lead } from '../models/Lead.js'
+import { Task } from '../models/Task.js'
 import { User } from '../models/User.js'
 import { getSalesManagerTeamContext } from './authorizationService.js'
 import { getCampaignMetrics } from './campaignMetricsService.js'
@@ -69,6 +70,16 @@ export async function getDashboardAnalytics(user, { startDate, endDate } = {}) {
 
   const scopedLeadFilter = { ...scope.leadFilter, ...dateFilter }
 
+  const taskScopeFilter = user.role === ROLES.MARKETING_MANAGER
+    ? null
+    : user.role === ROLES.SALES_REPRESENTATIVE
+      ? { assignedToUserId: user._id }
+      : user.role === ROLES.SALES_MANAGER
+        ? { assignedToUserId: { $in: [...(await getSalesManagerTeamContext(user._id)).teamRepIds, user._id] } }
+        : {}
+
+  const now = new Date()
+
   const [
     totalCompanies,
     totalContacts,
@@ -84,6 +95,11 @@ export async function getDashboardAnalytics(user, { startDate, endDate } = {}) {
     repPerfAgg,
     recentActivitiesDocs,
     campaignsDocs,
+    monthlyCompaniesAgg,
+    monthlyContactsAgg,
+    monthlyHighIntentAgg,
+    activityBreakdownAgg,
+    taskStatsAgg,
   ] = await Promise.all([
     Company.countDocuments(scope.companyFilter),
     Contact.countDocuments(scope.contactFilter),
@@ -124,7 +140,7 @@ export async function getDashboardAnalytics(user, { startDate, endDate } = {}) {
     Company.find({ ...scope.companyFilter, intentScore: { $gte: 70 } })
       .sort({ intentScore: -1, updatedAt: -1 })
       .limit(5)
-      .select('_id companyName intentScore')
+      .select('_id companyName intentScore intentClassification industry')
       .lean(),
     user.role === ROLES.MARKETING_MANAGER
       ? Promise.resolve([])
@@ -142,12 +158,50 @@ export async function getDashboardAnalytics(user, { startDate, endDate } = {}) {
       ]),
     Activity.find({ ...scope.activityFilter, companyId: { $ne: null } })
       .sort({ occurredAt: -1 })
-      .limit(5)
+      .limit(6)
       .populate('companyId', 'companyName')
       .lean(),
     user.role === ROLES.SALES_REPRESENTATIVE || user.role === ROLES.SALES_MANAGER
       ? Promise.resolve([])
       : Campaign.find(scope.campaignFilter).sort({ createdAt: -1 }).limit(5).lean(),
+    Company.aggregate([
+      { $match: scope.companyFilter },
+      { $group: { _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } }, count: { $sum: 1 } } },
+      { $sort: { '_id.year': 1, '_id.month': 1 } },
+      { $limit: 6 },
+    ]),
+    Contact.aggregate([
+      { $match: scope.contactFilter },
+      { $group: { _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } }, count: { $sum: 1 } } },
+      { $sort: { '_id.year': 1, '_id.month': 1 } },
+      { $limit: 6 },
+    ]),
+    Company.aggregate([
+      { $match: { ...scope.companyFilter, intentScore: { $gte: 70 } } },
+      { $group: { _id: { year: { $year: '$updatedAt' }, month: { $month: '$updatedAt' } }, count: { $sum: 1 } } },
+      { $sort: { '_id.year': 1, '_id.month': 1 } },
+      { $limit: 6 },
+    ]),
+    Activity.aggregate([
+      { $match: scope.activityFilter },
+      { $group: { _id: '$eventType', count: { $sum: 1 }, points: { $sum: '$pointsAwarded' } } },
+      { $sort: { count: -1 } },
+    ]),
+    taskScopeFilter
+      ? Task.aggregate([
+        { $match: taskScopeFilter },
+        {
+          $group: {
+            _id: null,
+            total: { $sum: 1 },
+            pending: { $sum: { $cond: [{ $and: [{ $eq: ['$status', 'Pending'] }, { $gte: ['$dueAt', now] }] }, 1, 0] } },
+            inProgress: { $sum: { $cond: [{ $and: [{ $eq: ['$status', 'In Progress'] }, { $gte: ['$dueAt', now] }] }, 1, 0] } },
+            completed: { $sum: { $cond: [{ $eq: ['$status', 'Completed'] }, 1, 0] } },
+            overdue: { $sum: { $cond: [{ $and: [{ $ne: ['$status', 'Completed'] }, { $lt: ['$dueAt', now] }] }, 1, 0] } },
+          },
+        },
+      ])
+      : Promise.resolve([]),
   ])
 
   const conversionRate = totalLeads > 0
@@ -223,12 +277,60 @@ export async function getDashboardAnalytics(user, { startDate, endDate } = {}) {
       }) : undefined,
     }))
 
+  const computeTrend = (series) => {
+    if (!Array.isArray(series) || series.length < 2) return null
+    const prev = series.at(-2)
+    const curr = series.at(-1)
+    if (!prev || prev <= 0) return null
+    return Number((((curr - prev) / prev) * 100).toFixed(1))
+  }
+
+  const companySeries = monthlyCompaniesAgg.map((r) => r.count)
+  const contactSeries = monthlyContactsAgg.map((r) => r.count)
+  const leadSeries = monthlyLeadsAgg.map((r) => r.leads)
+  const highIntentSeries = monthlyHighIntentAgg.map((r) => r.count)
+
+  const activityMap = new Map(activityBreakdownAgg.map((row) => [row._id, row]))
+  const activityBreakdown = ACTIVITY_EVENT_TYPE_VALUES
+    .map((eventType) => ({
+      eventType,
+      count: activityMap.get(eventType)?.count ?? 0,
+      points: activityMap.get(eventType)?.points ?? 0,
+    }))
+    .filter((row) => row.count > 0)
+
+  const taskSummary = taskScopeFilter
+    ? {
+      total: taskStatsAgg[0]?.total ?? 0,
+      pending: taskStatsAgg[0]?.pending ?? 0,
+      inProgress: taskStatsAgg[0]?.inProgress ?? 0,
+      completed: taskStatsAgg[0]?.completed ?? 0,
+      overdue: taskStatsAgg[0]?.overdue ?? 0,
+    }
+    : null
+
   return {
     metrics: {
-      totalCompanies: { value: totalCompanies },
-      totalContacts: { value: totalContacts },
-      totalLeads: { value: totalLeads },
-      highIntentAccounts: { value: highIntentAccounts },
+      totalCompanies: {
+        value: totalCompanies,
+        ...(computeTrend(companySeries) !== null ? { trend: computeTrend(companySeries) } : {}),
+        ...(companySeries.length >= 2 ? { sparkline: companySeries } : {}),
+      },
+      totalContacts: {
+        value: totalContacts,
+        ...(computeTrend(contactSeries) !== null ? { trend: computeTrend(contactSeries) } : {}),
+        ...(contactSeries.length >= 2 ? { sparkline: contactSeries } : {}),
+      },
+      totalLeads: {
+        value: totalLeads,
+        ...(computeTrend(leadSeries) !== null ? { trend: computeTrend(leadSeries) } : {}),
+        ...(leadSeries.length >= 2 ? { sparkline: leadSeries } : {}),
+      },
+      highIntentAccounts: {
+        value: highIntentAccounts,
+        ...(computeTrend(highIntentSeries) !== null ? { trend: computeTrend(highIntentSeries) } : {}),
+        ...(highIntentSeries.length >= 2 ? { sparkline: highIntentSeries } : {}),
+      },
       activeCampaigns: { value: activeCampaigns },
       convertedLeads: { value: convertedLeads },
       conversionRate: { value: conversionRate },
@@ -241,6 +343,69 @@ export async function getDashboardAnalytics(user, { startDate, endDate } = {}) {
     highIntentCompanies: { data: highIntentCompanies },
     salesRepresentativePerformance: { data: salesRepresentativePerformance },
     recentActivity: { data: recentActivitiesDocs.length > 0 ? recentActivity : [] },
+    activityBreakdown: { data: activityBreakdown },
+    taskSummary,
+  }
+}
+
+export async function getReportsSummary(user, { startDate, endDate } = {}) {
+  const [dashboard, accountDocs] = await Promise.all([
+    getDashboardAnalytics(user, { startDate, endDate }),
+    (async () => {
+      const scope = await buildScopeFilters(user)
+      const selectFields = user.role === ROLES.MARKETING_MANAGER
+        ? '_id companyName industry location companySize status intentScore intentClassification'
+        : '_id companyName industry location companySize status intentScore intentClassification annualRevenue assignedSalesRepId'
+      const query = Company.find(scope.companyFilter)
+        .select(selectFields)
+        .sort({ intentScore: -1, companyName: 1 })
+        .limit(100)
+      if (user.role !== ROLES.MARKETING_MANAGER) {
+        query.populate('assignedSalesRepId', 'name')
+      }
+      return query.lean()
+    })(),
+  ])
+
+  const scope = await buildScopeFilters(user)
+  const dateFilter = {}
+  if (startDate || endDate) {
+    dateFilter.createdAt = {}
+    if (startDate) dateFilter.createdAt.$gte = new Date(startDate)
+    if (endDate) dateFilter.createdAt.$lte = new Date(endDate)
+  }
+
+  const leadPipelineRows = user.role === ROLES.MARKETING_MANAGER
+    ? []
+    : await Lead.aggregate([
+      { $match: { ...scope.leadFilter, ...dateFilter } },
+      {
+        $group: {
+          _id: '$status',
+          count: { $sum: 1 },
+          totalEstimatedValue: { $sum: { $ifNull: ['$estimatedValue', 0] } },
+        },
+      },
+    ])
+
+  const pipelineMap = new Map(leadPipelineRows.map((row) => [row._id, row]))
+  const leadPipelineSummary = user.role === ROLES.MARKETING_MANAGER
+    ? []
+    : LEAD_STATUSES.map((status) => ({
+      status,
+      count: pipelineMap.get(status)?.count ?? 0,
+      totalEstimatedValue: pipelineMap.get(status)?.totalEstimatedValue ?? 0,
+    }))
+
+  return {
+    generatedAt: new Date().toISOString(),
+    role: user.role,
+    metrics: dashboard.metrics,
+    accountIntentReport: accountDocs,
+    leadPipelineSummary,
+    campaignPerformanceReport: dashboard.campaignPerformance.data,
+    activityBreakdown: dashboard.activityBreakdown.data,
+    taskSummary: dashboard.taskSummary,
   }
 }
 
