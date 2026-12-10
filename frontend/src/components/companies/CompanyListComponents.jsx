@@ -104,7 +104,7 @@ export function CompaniesTable({ companies }) {
             {companies.map((company) => (
               <tr key={company.companyId} className="transition-colors hover:bg-slate-50/80">
                 <th scope="row" className="px-5 py-4 font-medium">
-                  <Link to={`/companies/${encodeURIComponent(company.companyId)}`} className="font-semibold text-ink-950 decoration-brand-600/40 underline-offset-4 hover:text-brand-700 hover:underline focus-visible:rounded-sm">
+                  <Link to={`/app/companies/${encodeURIComponent(company.companyId)}`} className="font-semibold text-ink-950 decoration-brand-600/40 underline-offset-4 hover:text-brand-700 hover:underline focus-visible:rounded-sm">
                     {company.name}
                   </Link>
                   {company.website && <span className="mt-1 block max-w-[230px] truncate text-xs font-normal text-ink-500">{company.website}</span>}

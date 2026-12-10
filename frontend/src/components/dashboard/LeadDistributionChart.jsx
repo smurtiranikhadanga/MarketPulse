@@ -71,7 +71,7 @@ export function LeadDistributionChart({ distribution, state = 'unavailable', err
         </div>
 
         <Link
-          to="/leads"
+          to="/app/leads"
           className="text-xs font-semibold text-brand-700 transition-colors hover:text-brand-600"
         >
           View All →

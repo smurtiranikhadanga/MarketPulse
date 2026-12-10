@@ -25,7 +25,26 @@ The assessment also names Tailwind CSS or Bootstrap, Axios or Fetch, MongoDB Atl
 
 ### Approved frontend foundation decisions
 
-For Task 04, the project owner selected React with JavaScript, Vite, Tailwind CSS, and React Router. The frontend uses a centralized route definition, a shared responsive application layout, and role-aware navigation configuration for the four assessment roles. Navigation visibility is presentation only and does not establish or replace backend authorization. The API client remains undecided; no API contract or authentication behavior is defined here. Axios and Recharts remain deferred.
+For Task 04, the project owner selected React with JavaScript, Vite, Tailwind CSS, and React Router. The frontend uses a centralized route definition, a shared responsive application layout, and role-aware navigation configuration for the four assessment roles. Navigation visibility is presentation only and does not establish or replace backend authorization. The initial foundation left the API client and authentication behavior undecided; Task 10 records the later authentication decisions below. Axios and Recharts remain deferred.
+
+### Approved authentication and public entry decisions
+
+For Task 10, the project owner selected a public landing page with public sign-in and registration screens, and approved an httpOnly JWT cookie session. The frontend must not keep the JWT in JavaScript-accessible browser storage. The cookie uses SameSite=Lax, path `/api`, and the Secure attribute in production. Authentication responses omit the JWT from JSON. The backend accepts the session cookie and retains Bearer header support for non-browser clients. This decision supplies a session transport only; backend authorization continues to determine access to protected resources. The frontend retains the existing purple and navy theme tokens.
+
+### Owner-Approved Baseline Backend Decisions
+
+The project owner explicitly approved these five baseline backend decisions (**Owner Approved**):
+
+1. **Account creation (Owner Approved):** Public registration must not allow users to select privileged roles. Use admin-controlled account creation and never allow public users to register themselves as `Admin`, `Sales Manager`, or `Marketing Manager`. Preserve the four assessment-defined roles (`Admin`, `Sales Manager`, `Sales Representative`, `Marketing Manager`). (Public self-registration, where enabled under Task 10, is restricted strictly to `Sales Representative`, while privileged role creation belongs exclusively to Admin-controlled user management.)
+2. **Backend role-based authorization (Owner Approved):** Enforce permissions on the backend, not merely through frontend navigation. Baseline access:
+   - `Admin`: application-wide access.
+   - `Sales Manager`: access to their team's records and management responsibilities.
+   - `Sales Representative`: access to records assigned to them.
+   - `Marketing Manager`: campaign management responsibilities.
+   Frontend role visibility is presentation only and never a security boundary.
+3. **Intent score normalization (Owner Approved):** Calculate raw points from accepted activities using the six approved assessment weights (`Homepage Visit` +5, `Product Page Visit` +10, `Pricing Page Visit` +20, `Brochure Download` +15, `Contact Form Submission` +30, `Repeated Website Visits` / `Repeated Visit` +10). Final company intent score = `Math.min(rawPoints, 100)`. Preserve raw activity contributions so the score breakdown remains explainable. Classification: `Low Intent` (0–39), `Medium Intent` (40–69), `High Intent` (70–100). Do not invent additional weights or scoring multipliers.
+4. **Campaign attribution (Owner Approved):** Selecting a company for a campaign does not mean its contacts were contacted. Company selection alone must not count as contacted contacts, enquiries, or converted leads. These performance metrics require explicit attribution. Do not invent an attribution mechanism; remaining attribution design choices require explicit owner approval before implementing attribution-dependent functionality.
+5. **Task overdue status (Owner Approved):** Store workflow statuses `Pending`, `In Progress`, and `Completed`. Derive the effective displayed status as `Overdue` when the due date has passed and the task is not completed. Completed tasks must always remain `Completed`. Do not store `Overdue` as an ordinary workflow status.
 
 ## Confirmed product scope
 
@@ -44,7 +63,7 @@ It defines four roles: Admin, Sales Manager, Sales Representative, and Marketing
 
 The required MongoDB collections are Users, Companies, Contacts, Leads, Activities, Campaigns, CampaignAccounts, Tasks, and Notifications. This list is an assessment requirement, not a schema: field definitions, references, indexes, and validation still require database design.
 
-The assessment specifies activity-based intent weights and a score normalized to 100, with Low (0–39), Medium (40–69), and High (70–100) classifications; backend scoring and duplicate-event prevention are required. Detailed implementation choices remain to be designed against those rules.
+The assessment specifies activity-based intent weights and a score normalized to 100, with Low (0–39), Medium (40–69), and High (70–100) classifications; backend scoring and duplicate-event prevention are required. **Owner Approved (Decision 3):** raw points use only the six assessment weights, final company intent score = `Math.min(rawPoints, 100)`, and raw activity contributions are preserved for an explainable breakdown. Duplicate-detection details, repeated-visit window semantics, and score correction rules remain unresolved.
 
 AI account summaries, an AI sales assistant, natural-language search, advanced scoring, and an AI campaign generator are optional extensions. They are not part of the mandatory initial functionality.
 
@@ -71,13 +90,14 @@ The demonstration ERP website, API endpoint examples, pages, dashboard metrics, 
 
 Resolve the following only through assessment interpretation or an explicit owner decision:
 
-- Detailed schemas, field definitions, indexes, validation, and relationship cardinalities.
-- Exact module boundaries and backend folder organization.
-- HTTP client, chart library, and MongoDB hosting option.
-- Authentication/session handling details beyond the assessment's JWT and bcrypt requirements.
-- How visitor identities are simulated or associated in the demonstration.
-- Activity event metadata, duplicate detection mechanism, and scoring recalculation strategy.
-- Campaign engagement simulation details and notification delivery/event design.
+- Remaining detailed schema field policies, indexes, validation, and relationship cardinalities in [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md) (only the five baseline backend decisions above and Task 04/10 decisions are owner-approved; the overall schema remains a proposal).
+- Exact module boundaries, HTTP method alignment (`PUT` vs `PATCH`), and Socket.IO httpOnly cookie/path handshake alignment with Task 10's `/api` cookie scope.
+- Remaining RBAC details: `Sales Manager` visibility of unassigned companies/leads, `Marketing Manager` read/write scope on Companies/Contacts/Leads/Dashboard, and initial `Admin` account bootstrap/seeding.
+- Remaining client library selections (`axios` / `recharts` / `socket.io-client` usage) and MongoDB hosting option.
+- How visitor identities are simulated or associated in the demonstration ERP site.
+- Activity event `sourceEventId` generation/requiredness, repeated-visit qualification/window rules (do not enforce an unapproved time-window suppression), score replay/correction/deletion, and transaction vs recompute consistency strategy.
+- Explicit campaign attribution mechanism for `contactedContacts`, `enquiries`, `convertedLeads`, conversion rate, and campaign target-reached notifications (unresolved per Owner-Approved Decision 4).
+- Task `TaskDueSoon` notification threshold/scheduling, time zone handling, and `Leads.followUpAt` vs `Tasks` interaction.
 - Deployment platform, environment configuration, and operational architecture.
 
 ## Approval policy

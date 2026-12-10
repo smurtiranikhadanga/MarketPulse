@@ -95,7 +95,7 @@ export function LeadTrendChart({ series, state = 'unavailable', errorMessage }) 
           </div>
 
           <Link
-            to="/leads"
+            to="/app/leads"
             className="rounded-lg border border-line bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-500/40 hover:bg-brand-50 hover:text-brand-700"
           >
             View Leads

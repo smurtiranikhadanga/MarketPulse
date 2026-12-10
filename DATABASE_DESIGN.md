@@ -2,9 +2,10 @@
 
 ## 1. Status and source classification
 
-**Status: Design proposal — pending project-owner review and approval.** This document proposes MongoDB collections and a Mongoose-oriented data model. It is not an approved schema and does not authorize implementation.
+**Status: Design proposal — pending project-owner review and approval.** This document proposes MongoDB collections and a Mongoose-oriented data model. Five specific baseline backend decisions recorded below and in [`ARCHITECTURE.md`](ARCHITECTURE.md) are **Owner Approved**; the overall database schema and all other unresolved rules remain pending project-owner review and are not approved in full.
 
 - **Confirmed requirement:** stated in `PROJECT_DOCUMENTATION.md`.
+- **Owner Approved:** explicitly approved by the project owner as a baseline decision.
 - **Design proposal / recommendation:** a suggested field, reference, validation, index, or behavior for review.
 - **Unresolved:** the assessment does not provide enough information to settle the rule.
 - **Owner approval required:** a decision that should be settled before implementation depends on it.
@@ -30,7 +31,9 @@ The intended workflow links a company to its contacts, leads, website activity, 
 | Sales Representative | View assigned companies and their activities; manage assigned leads, update status, add follow-up tasks, and record notes/interactions. |
 | Marketing Manager | Create campaigns, define audiences, select target companies, and monitor campaign performance and marketing analytics. |
 
-The assessment requires role-restricted access. This design stores a role on each user and assignment references on business records. The full authorization matrix and manager/team hierarchy are not specified and remain unresolved.
+The assessment requires role-restricted access. **Owner Approved (Decision 2 — Backend role-based authorization):** enforce permissions on the backend, not merely through frontend navigation. Baseline access: `Admin` has application-wide access; `Sales Manager` has access to their team's records and management responsibilities; `Sales Representative` has access to records assigned to them; `Marketing Manager` has campaign management responsibilities. **Unresolved:** whether Sales Managers can view/assign unassigned records, exact Marketing Manager read/write scope across Companies/Contacts/Leads/Dashboard, and exact manager/team hierarchy details.
+
+**Owner Approved (Decision 1 — Account creation):** public registration must not allow users to select privileged roles. Use admin-controlled account creation and never allow public users to register themselves as `Admin`, `Sales Manager`, or `Marketing Manager`, while preserving all four assessment-defined roles.
 
 ## 3. Collection designs
 
@@ -51,7 +54,7 @@ Field lists below are **proposals** unless marked **Confirmed**. `required` desc
 | `managerId` | ObjectId → Users | Optional; if set, referenced user should have Sales Manager role | Proposal for team-scoped lead visibility. Assessment says managers oversee teams but does not define hierarchy or whether a representative can have multiple managers. |
 | `createdAt`, `updatedAt` | Date | Required, generated | Proposal using Mongoose timestamps; assessment requires timestamps. |
 
-**Validation/constraints:** never return `passwordHash` in normal user/API views. Validate role values; validate that `managerId` is not self and references an active manager at the application/service boundary. Proposed unique email index has collation/normalization implications; approve policy before implementation. Do not cascade-delete users that are referenced by business records; prefer account deactivation unless owner decides otherwise.
+**Validation/constraints:** never return `passwordHash` in normal user/API views. Validate role values; validate that `managerId` is not self and references an active manager at the application/service boundary. **Owner Approved (Decisions 1 & 2):** public self-registration must never assign `Admin`, `Sales Manager`, or `Marketing Manager`; privileged roles require admin-controlled creation, and backend RBAC must scope `Sales Manager` access to their team (`managerId`) and `Sales Representative` access to their assigned records. Proposed unique email index has collation/normalization implications; approve policy before implementation. Do not cascade-delete users that are referenced by business records; prefer account deactivation unless owner decides otherwise.
 
 ### 3.2 Companies
 
@@ -74,7 +77,7 @@ Field lists below are **proposals** unless marked **Confirmed**. `required` desc
 | `archivedAt` | Date | Optional | Proposal if archive is chosen; separate from the confirmed `Inactive` business status. |
 | `createdAt`, `updatedAt` | Date | Required, generated | Assessment requires Created At and timestamps; `updatedAt` proposed. |
 
-**Validation/constraints:** `intentScore` is the final company score and must be in the assessment's 0–100 range; how raw points are normalized to that range is unresolved. Classification boundaries are Low 0–39, Medium 40–69, High 70–100. Keep score/classification consistent when activity is accepted or corrected. Do not infer company size from employee count or currency from revenue. Company search, filters, sorting, and pagination are assessment requirements; see indexes below.
+**Validation/constraints:** **Owner Approved (Decision 3 — Intent score normalization):** calculate raw points from accepted activities using only the six approved assessment weights, compute the final company score as `Math.min(rawPoints, 100)`, preserve raw activity contributions so the score breakdown remains explainable, and classify as `Low Intent` (0–39), `Medium Intent` (40–69), or `High Intent` (70–100). Do not invent additional weights or scoring multipliers. Keep score/classification consistent when activity is accepted or corrected. Do not infer company size from employee count or currency from revenue. Company search, filters, sorting, and pagination are assessment requirements; see indexes below.
 
 ### 3.3 Contacts
 
@@ -153,7 +156,7 @@ Field lists below are **proposals** unless marked **Confirmed**. `required` desc
 | `targetValue` | Number | Optional; > 0; required together with `targetMetric` if a numeric goal is adopted | Proposal. Metric and target definition require owner decision; do not assume this means audience size or conversions. |
 | `createdAt`, `updatedAt` | Date | Required, generated | Proposal using timestamps. |
 
-**Campaign performance metrics:** derive **targeted contacts** as the count of distinct contacts belonging to companies selected for that campaign through `CampaignAccounts` and `Contacts`. This is an audience-size metric; it does not mean each counted contact was contacted or engaged. **Contacted contacts** means contacts actually contacted through a campaign activity. **Enquiries** are responses/enquiries attributable to the campaign. **Converted leads** are successfully converted leads attributed to the campaign. Campaign attribution and actual contact-level targeting remain unresolved; do not infer contact engagement from company selection.
+**Campaign performance metrics:** derive **targeted contacts** as the count of distinct contacts belonging to companies selected for that campaign through `CampaignAccounts` and `Contacts`. **Owner Approved (Decision 4 — Campaign attribution):** selecting a company for a campaign does not mean its contacts were contacted, and company selection alone must not count as contacted contacts, enquiries, or converted leads. **Contacted contacts**, **enquiries**, and **converted leads** require explicit attribution. Do not invent an attribution mechanism (such as inferring attribution from company membership, dates, or lead status alone); remaining attribution design choices remain **Unresolved** and require owner approval before implementing attribution-dependent functionality.
 
 **Validation/constraints:** campaign target companies belong in `CampaignAccounts`, not a duplicate array of company objects. The derived targeted-contact metric does not require a new campaign-to-contact reference or collection. Do not infer campaign completion from dates or target achievement; lifecycle and target-completion rules are unresolved.
 
@@ -170,7 +173,7 @@ Field lists below are **proposals** unless marked **Confirmed**. `required` desc
 | `selectionMethod` | String enum | Optional; `criteria`, `manual` | Proposal to explain audience selection; exact allowed methods require owner confirmation. |
 | `createdAt`, `updatedAt` | Date | Required, generated | Proposal using timestamps. |
 
-**Validation/constraints:** propose a unique compound index on `(campaignId, companyId)` so the same company is not counted twice in a campaign. This assumes membership means one current association per company/campaign; if campaign membership history or re-entry is required, model it with lifecycle fields or revise the key before implementation. Distinct targeted contacts can be derived by joining selected companies to Contacts and counting distinct contact IDs; do not store a separate copy of contacts on this collection. Contacted contacts, enquiries, and conversions require approved activity/lead attribution and cannot be inferred from membership alone.
+**Validation/constraints:** propose a unique compound index on `(campaignId, companyId)` so the same company is not counted twice in a campaign. This assumes membership means one current association per company/campaign; if campaign membership history or re-entry is required, model it with lifecycle fields or revise the key before implementation. Distinct targeted contacts can be derived by joining selected companies to Contacts and counting distinct contact IDs; do not store a separate copy of contacts on this collection. **Owner Approved (Decision 4):** contacted contacts, enquiries, and conversions require explicit approved attribution and cannot be inferred from company selection or membership alone.
 
 ### 3.8 Tasks
 
@@ -195,7 +198,7 @@ Tasks represent actual assigned and trackable work: each has an assignee, due da
 
 **Assessment-confirmed user-facing statuses:** `Pending`, `In Progress`, `Completed`, and `Overdue`.
 
-**Stored versus effective status proposal:** store `Pending`, `In Progress`, or `Completed` as workflow status. Derive the effective displayed status as `Overdue` when the due date has passed and the task is not completed. A completed task must remain displayed as `Completed`, never `Overdue`. This avoids stale stored overdue values but requires a consistent current-time comparison. This approach is a proposal requiring owner approval. Alternative: store all four statuses and update overdue state through an approved process, with stale-state and scheduling trade-offs.
+**Owner Approved (Decision 5 — Task overdue status):** store workflow statuses `Pending`, `In Progress`, and `Completed`. Derive the effective displayed status as `Overdue` when the due date has passed and the task is not completed. Completed tasks must always remain `Completed`, never `Overdue`. Do not store `Overdue` as an ordinary workflow status. **Unresolved:** exact due-date time-zone comparison rules and "approaching due" (`TaskDueSoon`) notification timing/scheduling.
 
 ### 3.9 Notifications
 
@@ -440,26 +443,24 @@ Do not add indexes to every possible field. Compound index order, text search, p
 | Contact Form Submission | +30 |
 | Repeated Website Visits | +10 |
 
-These six weights total 90 points when each event occurs once. **Raw accumulated points** are the sum of the weights for accepted activities; they may exceed 100 if qualifying events occur repeatedly. The assessment requires a **final company intent score** with a maximum of 100, but does not define how raw points become that final score. **Intent classification** is based on the final company score: Low Intent (0-39), Medium Intent (40-69), and High Intent (70-100). The assessment requires backend calculation, persisting/updating company intent, showing a score breakdown, and preventing accidental duplicate processing.
-
-The method for normalizing raw points to the final score is unresolved. Simple capping at 100 is one proposal, not an established assessment rule. Do not introduce another formula, weights, or multipliers without owner approval.
+These six weights total 90 points when each event occurs once. **Raw accumulated points** are the sum of the weights for accepted activities; they may exceed 100 if qualifying events occur repeatedly. **Owner Approved (Decision 3 — Intent score normalization):** calculate raw points from accepted activities using only the six approved assessment weights, set the final company intent score to `Math.min(rawPoints, 100)`, preserve raw activity contributions so the score breakdown remains explainable, and classify as `Low Intent` (0–39), `Medium Intent` (40–69), and `High Intent` (70–100). Do not invent additional weights or scoring multipliers. The assessment requires backend calculation, persisting/updating company intent, showing a score breakdown, and preventing accidental duplicate processing.
 
 ### Recommended persistence proposal
 
 1. Keep accepted `Activities` as the event history. Persist the current final company score and its classification on `Companies`, as required for company listing and score sorting. Their exact update/consistency strategy is a proposal.
 2. Whether raw accumulated points are separately persisted or derived from `Activities` is unresolved. Deriving from activities avoids a duplicate mutable total; persisting a raw total may make reads cheaper but requires consistency/reconciliation rules. Owner decision required.
-3. Simple capping at 100 is a candidate proposal only. If approved, it would cap the final score while retaining the six assessment weights; no additional weight or multiplier is proposed. The assessment's use of “normalized” does not itself select capping over another defined method.
+3. **Owner Approved (Decision 3):** capping at `Math.min(rawPoints, 100)` is approved while retaining the six assessment weights and preserving raw activity contributions for explainability; no additional weight or multiplier is permitted.
 4. A retry of the same logical event after a network/request failure must reuse the same stable `sourceEventId` for a unique index to recognize it. A genuinely separate visit or interaction by the same visitor is a new event and must not automatically be treated as a duplicate. Whether each event is required to carry an ID, how the demo website generates it, its uniqueness scope, and how IDs distinguish sessions remain unresolved.
-5. The score breakdown after the final score reaches its maximum is unresolved. It could show raw accepted contributions separately from the final score, but presentation and persistence must be approved; do not imply excess raw points disappear or are redistributed.
+5. How the score breakdown is formatted in UI/API payloads after exceeding 100 raw points (e.g., showing raw total alongside `cappedAt: 100`) remains a contract detail to confirm; raw activity contributions must remain preserved.
 6. Updating activity acceptance and the company score consistently needs an approved strategy. A transaction is one possible implementation, but deployment/topology support is not selected. An alternative is an idempotent recomputation from activities with retryable updates.
 
-The assessment's “Repeated Website Visits: +10” weight does not define whether a repeated visit is a separately recorded qualifying event, what constitutes a repeat, or how it is distinguished from a retry of one event. These remain unresolved. Score decay, backfill/recompute rules, manual score changes, and handling of deleted/corrected events are also unresolved and must not be guessed during implementation.
+The assessment's “Repeated Website Visits: +10” weight does not define whether a repeated visit is a separately recorded qualifying event, what constitutes a repeat, or how it is distinguished from a retry of one event (or whether a time-window suppression applies). These remain **Unresolved** and must not be silently invented. Score decay, backfill/recompute rules, manual score changes, and handling of deleted/corrected events are also unresolved and must not be guessed during implementation.
 
 ### Deduplication alternatives
 
 - **Stable source event ID:** a unique partial index can prevent duplicate processing of a retry only when the same logical event reuses the same stable identifier. A genuinely separate interaction must not automatically share the prior event's identity. This does not guarantee duplicate prevention when stable IDs are unavailable.
 
-**Owner approval required:** how the demo website generates event IDs; whether IDs are mandatory for every event; their uniqueness scope; how events from different sessions are distinguished; retry handling; what counts as a separate repeated visit; score normalization method (including whether simple capping is intended); raw-points persistence versus derivation; score breakdown after the maximum is reached; score recomputation and correction policy; and score consistency mechanism.
+**Owner approval required:** how the demo website generates event IDs; whether IDs are mandatory for every event; their uniqueness scope; how events from different sessions are distinguished; retry handling; what counts as a separate repeated visit (and any repeat window); raw-points persistence versus derivation; score breakdown presentation format after 100; score recomputation and correction policy; and score consistency mechanism.
 
 ## 9. Data ownership, deletion, and archival
 
@@ -471,24 +472,33 @@ The assessment's “Repeated Website Visits: +10” weight does not define wheth
 - Contact/lead/user deletion, reassignment, and anonymization policies are not specified. Define referential behavior (restrict, soft-delete, or detach) before implementation.
 - Notifications may be retained after the underlying source is archived; exact retention and privacy policy are unresolved.
 
-## 10. Unresolved business rules and owner approval checklist
+## 10. Business rules status and owner approval checklist
 
-Before schema implementation, obtain decisions on:
+### Owner-approved baseline decisions (resolved)
 
+- [x] **Decision 1 — Account creation (Owner Approved):** No privileged roles on public registration; admin-controlled account creation; preserve all four assessment-defined roles.
+- [x] **Decision 2 — Backend role-based authorization (Owner Approved):** Enforce RBAC on the backend (Admin: app-wide; Sales Manager: team records and management; Sales Representative: assigned records; Marketing Manager: campaign management).
+- [x] **Decision 3 — Intent score normalization (Owner Approved):** Raw points from accepted activities using only the six approved weights; final score = `Math.min(rawPoints, 100)`; preserve raw contributions for explainable breakdown; Low 0–39, Medium 40–69, High 70–100.
+- [x] **Decision 4 — Campaign attribution (Owner Approved):** Company selection does not mean contacts were contacted and must not count as contacted contacts, enquiries, or converted leads; explicit attribution required (mechanism remains unresolved below).
+- [x] **Decision 5 — Task overdue status (Owner Approved):** Store `Pending`, `In Progress`, `Completed`; derive effective displayed status `Overdue` when past due and not completed; completed tasks always remain `Completed`.
+
+### Remaining unresolved decisions (owner approval required before dependent implementation)
+
+- [ ] Detailed RBAC boundaries beyond baseline: whether `Sales Manager` can view/assign unassigned companies or leads, exact `Marketing Manager` read/write access to Companies/Contacts/Leads/Dashboard, and initial `Admin` bootstrap/seeding.
 - [ ] Whether a company can have multiple assigned sales representatives and whether reps belong to one or multiple managers.
 - [ ] Whether lead contact association is mandatory; joint assignment; allowed status transitions; reopening/lost/converted behavior.
 - [ ] The final usage and interaction between optional `Leads.followUpAt` reminders and assigned, trackable Tasks.
 - [ ] Currency, precision, and calculation of estimated opportunity value/revenue pipeline.
-- [ ] Company field requiredness, industry/location vocabularies, URL/phone validation, and employee-count-to-size mapping.
+- [ ] Company field requiredness, unique company/campaign name normalization rules, industry/location vocabularies, URL/phone validation, and employee-count-to-size mapping.
 - [ ] Visitor ID/session creation, association flow, and whether one event may carry both company and visitor IDs.
-- [ ] Stable activity event ID source and uniqueness scope; repeated-visit meaning/window; duplicate acceptance boundary.
-- [ ] Intent score replay, correction, deletion, recalculation, cap/breakdown display, and transaction/recompute strategy.
-- [ ] Campaign attribution for contacted contacts, enquiries, and conversions; actual contact-level targeting; multi-touch handling; target metric/value (and thus campaign-target notification condition); campaign status transitions; and active-campaign definition.
+- [ ] Stable activity event ID source and uniqueness scope; repeated-visit qualification/window (including whether any time-window suppression is desired); duplicate acceptance boundary.
+- [ ] Intent score replay, correction, deletion, recalculation, raw-total persistence vs derivation, and transaction/recompute strategy.
+- [ ] Explicit campaign attribution mechanism for contacted contacts, enquiries, and conversions; actual contact-level targeting; multi-touch handling; target metric/value (and campaign-target notification condition); campaign status transitions; and active-campaign definition.
 - [ ] Whether CampaignAccounts stores only current membership or historical add/remove cycles; whether `selectionMethod` is needed.
-- [ ] Whether task `Overdue` is derived or persisted and how due dates/time zones and “approaching due” notifications are defined.
-- [ ] Notification trigger-to-record references, duplicate notification handling, read state, delivery/retry guarantees, and retention.
-- [ ] Email uniqueness/case normalization and allowed user/assignee roles.
-- [ ] Hard delete versus archive/deactivation, reference behavior, retention, and anonymization for each collection.
+- [ ] Task due-date time zone comparisons and how/when “approaching due” (`TaskDueSoon`) notifications are triggered.
+- [ ] Notification trigger-to-record references, duplicate notification handling, read state, delivery/retry guarantees, Socket.IO httpOnly cookie/path handshake, and retention.
+- [ ] Email uniqueness/case normalization (including per-company contact email uniqueness) and allowed task assignee roles.
+- [ ] Hard delete versus archive/deactivation (including whether deleting a company may delete immutable Activities), reference behavior, retention, and anonymization for each collection.
 - [ ] Index query patterns, text search strategy, expected volume, and whether optional/unique indexes are appropriate.
 - [ ] Whether campaign attribution or another analytic requirement needs an additional join collection beyond the nine required collections; any additional collection requires owner approval.
 

@@ -19,7 +19,7 @@ const metrics = [
     definition: 'Registered target accounts',
     icon: 'companies',
     tone: 'purple',
-    to: '/companies',
+    to: '/app/companies',
   },
   {
     key: 'totalContacts',
@@ -27,7 +27,7 @@ const metrics = [
     definition: 'People connected to companies',
     icon: 'contacts',
     tone: 'blue',
-    to: '/contacts',
+    to: '/app/contacts',
   },
   {
     key: 'totalLeads',
@@ -35,7 +35,7 @@ const metrics = [
     definition: 'Sales opportunities in MarketPulse',
     icon: 'leads',
     tone: 'green',
-    to: '/leads',
+    to: '/app/leads',
   },
   {
     key: 'highIntentAccounts',
@@ -43,7 +43,7 @@ const metrics = [
     definition: 'Companies with high buying intent',
     icon: 'intent',
     tone: 'orange',
-    to: '/companies',
+    to: '/app/companies',
   },
 ]
 

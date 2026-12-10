@@ -49,7 +49,7 @@ export function CompanyDetailsPage({
     <section aria-labelledby="company-details-title" className="space-y-6 sm:space-y-7">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link to="/companies" className="inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-600 focus-visible:rounded-sm">
+          <Link to="/app/companies" className="inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-600 focus-visible:rounded-sm">
             <span aria-hidden="true">←</span> Companies
           </Link>
           <p className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-brand-700">Account details</p>

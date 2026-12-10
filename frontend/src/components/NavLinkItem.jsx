@@ -16,7 +16,7 @@ export function NavLinkItem({ item, onNavigate }) {
   return (
     <NavLink
       to={item.path}
-      end={item.path === '/'}
+      end={item.path === '/dashboard' || item.path === '/'}
       onClick={onNavigate}
       className={({ isActive }) =>
         `group relative flex min-h-10 items-center rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors duration-150 ${

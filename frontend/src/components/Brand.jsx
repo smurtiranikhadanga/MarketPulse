@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 
-export function Brand({ onNavigate }) {
+export function Brand({ onNavigate, to = '/' }) {
   return (
     <Link
-      to="/"
+      to={to}
       onClick={onNavigate}
       className="group flex items-center gap-3 rounded-lg focus-visible:outline-offset-4"
     >

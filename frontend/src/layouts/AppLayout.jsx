@@ -1,29 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
-import { getNavigationForRole } from '../config/navigation.js'
-import { roles } from '../config/roles.js'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Brand } from '../components/Brand.jsx'
-import { NavigationPreview } from '../components/NavigationPreview.jsx'
 import { NavLinkItem } from '../components/NavLinkItem.jsx'
+import { getNavigationForRole } from '../config/navigation.js'
+import { useAuth } from '../context/AuthContext.jsx'
+import { useSocket } from '../context/SocketContext.jsx'
 
-function getRoleInitials(role) {
-  return role
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
+function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'MP'
+  return parts.map((p) => p[0]).join('').slice(0, 2).toUpperCase()
 }
 
-function SidebarContent({ role, onNavigate, navigationId }) {
-  const items = getNavigationForRole(role)
+function SidebarContent({ user, onNavigate, navigationId, onLogout }) {
+  const items = getNavigationForRole(user?.role)
   const sections = [...new Set(items.map((item) => item.section))]
-  const roleInitials = getRoleInitials(role)
+  const initials = getInitials(user?.name || user?.role)
 
   return (
     <>
       <div className="flex h-[68px] shrink-0 items-center border-b border-sidebar-border px-5">
-        <Brand onNavigate={onNavigate} />
+        <Brand onNavigate={onNavigate} to="/dashboard" />
       </div>
 
       <nav
@@ -53,41 +50,44 @@ function SidebarContent({ role, onNavigate, navigationId }) {
           onClick={onNavigate}
           className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-2.5 transition-colors hover:border-brand-500/40 hover:bg-white/[0.07]"
         >
-          <span
-            aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-600/25 text-xs font-bold text-brand-100 ring-1 ring-inset ring-brand-500/30"
-          >
-            {roleInitials}
-          </span>
+          {user?.avatarUrl ? (
+            <img
+              src={user.avatarUrl}
+              alt=""
+              className="size-9 shrink-0 rounded-lg object-cover ring-1 ring-white/15"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-600/25 text-xs font-bold text-brand-100 ring-1 ring-inset ring-brand-500/30"
+            >
+              {initials}
+            </span>
+          )}
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-sidebar-muted/75">
-              Preview profile
-            </p>
-            <p className="truncate text-[13px] font-semibold text-white">{role}</p>
+            <p className="truncate text-[13px] font-semibold text-white">{user?.name || 'Signed-in user'}</p>
+            <p className="truncate text-[11px] font-medium text-sidebar-muted/80">{user?.role}</p>
           </div>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            className="size-4 shrink-0 text-sidebar-muted transition-transform group-hover:translate-x-0.5 group-hover:text-white"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="m7.5 5 5 5-5 5" />
-          </svg>
         </Link>
-        <p className="px-1 text-[11px] leading-4 text-sidebar-muted/75">
-          Navigation preview only. Backend authorization remains required.
-        </p>
+
+        <button
+          type="button"
+          onClick={onLogout}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-sidebar-muted transition-colors hover:border-rose-400/40 hover:bg-rose-500/10 hover:text-rose-200"
+        >
+          Sign out
+        </button>
       </div>
     </>
   )
 }
 
 export function AppLayout() {
-  const [role, setRole] = useState(roles.ADMIN)
+  const { user, logout } = useAuth()
+  const { unreadCount } = useSocket()
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
   const menuTriggerRef = useRef(null)
   const closeButtonRef = useRef(null)
   const drawerRef = useRef(null)
@@ -159,10 +159,16 @@ export function AppLayout() {
     setMobileOpen(false)
   }
 
-  const routeLabel = location.pathname === '/'
+  async function handleLogout() {
+    setMobileOpen(false)
+    await logout()
+    navigate('/login', { replace: true })
+  }
+
+  const routeLabel = location.pathname === '/dashboard'
     ? 'Dashboard'
-    : location.pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ')
-  const roleInitials = getRoleInitials(role)
+    : location.pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-', ' ') || 'Workspace'
+  const initials = getInitials(user?.name || user?.role)
 
   return (
     <div className="min-h-screen bg-canvas lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
@@ -174,7 +180,7 @@ export function AppLayout() {
       </a>
 
       <aside className="hidden min-h-screen border-r border-sidebar-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
-        <SidebarContent role={role} navigationId="desktop-navigation" />
+        <SidebarContent user={user} navigationId="desktop-navigation" onLogout={handleLogout} />
       </aside>
 
       {mobileOpen && (
@@ -207,7 +213,12 @@ export function AppLayout() {
                 Close
               </button>
             </div>
-            <SidebarContent role={role} onNavigate={closeMobileNavigation} navigationId="mobile-navigation-links" />
+            <SidebarContent
+              user={user}
+              onNavigate={closeMobileNavigation}
+              navigationId="mobile-navigation-links"
+              onLogout={handleLogout}
+            />
           </aside>
         </div>
       )}
@@ -231,7 +242,7 @@ export function AppLayout() {
             </button>
 
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-xs text-ink-500">
-              <Link to="/" className="font-medium text-ink-500 transition-colors hover:text-brand-700">
+              <Link to="/dashboard" className="font-medium text-ink-500 transition-colors hover:text-brand-700">
                 Workspace
               </Link>
               <span aria-hidden="true" className="text-ink-400">/</span>
@@ -239,27 +250,55 @@ export function AppLayout() {
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-            <NavigationPreview role={role} onRoleChange={setRole} />
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
+            <Link
+              to="/erp-demo"
+              className="hidden rounded-lg border border-line-strong bg-slate-50 px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-500/40 hover:text-brand-700 sm:inline-flex"
+            >
+              Jewellery ERP Demo
+            </Link>
+
+            <Link
+              to="/notifications"
+              aria-label={`Notifications (${unreadCount} unread)`}
+              className="relative grid size-9 place-items-center rounded-lg border border-line text-ink-700 transition-colors hover:border-brand-500/40 hover:bg-brand-50 hover:text-brand-700"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4.5">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4" />
+              </svg>
+              {unreadCount > 0 && (
+                <span className="absolute -right-1 -top-1 grid min-w-4.5 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-bold leading-4 text-white">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </Link>
 
             <div className="hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
 
             <Link
               to="/profile"
-              aria-label={`Profile (${role} preview)`}
+              aria-label={`Profile (${user?.name || user?.role})`}
               className="group flex items-center gap-2.5 rounded-lg p-1 pr-2 transition-colors hover:bg-slate-50"
             >
-              <span
-                aria-hidden="true"
-                className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 ring-1 ring-inset ring-brand-600/20"
-              >
-                {roleInitials}
-              </span>
-              <span className="hidden text-left md:block">
-                <span className="block text-[12.5px] font-semibold leading-tight text-ink-950 group-hover:text-brand-700">
-                  {role}
+              {user?.avatarUrl ? (
+                <img
+                  src={user.avatarUrl}
+                  alt=""
+                  className="size-8 shrink-0 rounded-full object-cover ring-1 ring-line-strong"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 ring-1 ring-inset ring-brand-600/20"
+                >
+                  {initials}
                 </span>
-                <span className="block text-[11px] leading-tight text-ink-500">Preview account</span>
+              )}
+              <span className="hidden text-left md:block">
+                <span className="block max-w-[140px] truncate text-[12.5px] font-semibold leading-tight text-ink-950 group-hover:text-brand-700">
+                  {user?.name || 'User'}
+                </span>
+                <span className="block text-[11px] leading-tight text-ink-500">{user?.role}</span>
               </span>
             </Link>
           </div>

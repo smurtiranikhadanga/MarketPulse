@@ -1,4 +1,5 @@
 import { DashboardStateView } from './DashboardStateView.jsx'
+import { isHighIntentScore } from '../companies/intentScore.js'
 
 function AnalyticsPanel({ title, subtitle, accent, state, errorMessage, emptyMessage, children }) {
   return (
@@ -25,9 +26,7 @@ function isValidIntentCompany(item) {
     && item.companyId.length > 0
     && typeof item.name === 'string'
     && item.name.length > 0
-    && Number.isFinite(item.intentScore)
-    && item.intentScore >= 70
-    && item.intentScore <= 100
+    && isHighIntentScore(item.intentScore)
 }
 
 function resolvePanelState(state, hasItems, hasInvalidData) {
@@ -65,7 +64,10 @@ export function HighIntentCompaniesCard({ items, state = 'unavailable', errorMes
             <li key={company.companyId} className="space-y-1.5">
               <div className="flex items-center justify-between gap-3 text-xs">
                 <span className="min-w-0 truncate font-semibold text-ink-950">{company.name}</span>
-                <span className="shrink-0 font-semibold tabular-nums text-brand-700">{company.intentScore}<span className="ml-0.5 font-medium text-ink-500">/100</span></span>
+                <span className="inline-flex shrink-0 items-center gap-2">
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-700">High intent</span>
+                  <span className="font-semibold tabular-nums text-brand-700">{company.intentScore}<span className="ml-0.5 font-medium text-ink-500">/100</span></span>
+                </span>
               </div>
               <div
                 className="h-2 overflow-hidden rounded-full bg-slate-100"

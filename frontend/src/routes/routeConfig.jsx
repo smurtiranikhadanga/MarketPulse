@@ -1,42 +1,86 @@
+import { ProtectedRoute } from '../components/ProtectedRoute.jsx'
+import { roles } from '../config/roles.js'
 import { AppLayout } from '../layouts/AppLayout.jsx'
-import { DashboardPage } from '../pages/DashboardPage.jsx'
-import { CompaniesPage } from '../pages/CompaniesPage.jsx'
-import { CompanyDetailsPage } from '../pages/CompanyDetailsPage.jsx'
-import { FoundationPage } from '../pages/FoundationPage.jsx'
+import { CampaignDetailsPage } from '../pages/CampaignDetailsPage.jsx'
+import { CampaignsPage } from '../pages/CampaignsPage.jsx'
+import { ConnectedCompaniesPage } from '../pages/ConnectedCompaniesPage.jsx'
+import { ConnectedCompanyDetailsPage } from '../pages/ConnectedCompanyDetailsPage.jsx'
+import { ConnectedContactsPage } from '../pages/ConnectedContactsPage.jsx'
+import { ConnectedDashboardPage } from '../pages/ConnectedDashboardPage.jsx'
+import { ConnectedLeadsPage } from '../pages/ConnectedLeadsPage.jsx'
+import { ErpDemoPage } from '../pages/ErpDemoPage.jsx'
+import { LandingPage } from '../pages/LandingPage.jsx'
+import { LoginPage } from '../pages/LoginPage.jsx'
 import { NotFoundPage } from '../pages/NotFoundPage.jsx'
+import { NotificationsPage } from '../pages/NotificationsPage.jsx'
+import { ProfilePage } from '../pages/ProfilePage.jsx'
+import { RegisterPage } from '../pages/RegisterPage.jsx'
+import { TasksPage } from '../pages/TasksPage.jsx'
+import { UnauthorizedPage } from '../pages/UnauthorizedPage.jsx'
+import { UsersPage } from '../pages/UsersPage.jsx'
 
-const destinations = [
-  { path: '/', title: 'Dashboard', description: 'Your account-based sales and marketing workspace.' },
-  { path: '/companies', title: 'Companies', description: 'Company accounts connect people, opportunities, activity, intent, and campaigns.' },
-  { path: '/companies/:companyId', title: 'Company details', description: 'A company context for its contacts, leads, activities, and campaign membership.' },
-  { path: '/contacts', title: 'Contacts', description: 'People and their associated company context.' },
-  { path: '/leads', title: 'Leads', description: 'Sales opportunities associated with companies and, where applicable, contacts.' },
-  { path: '/campaigns', title: 'Campaigns', description: 'Marketing campaigns and their selected company audiences.' },
-  { path: '/campaigns/:campaignId', title: 'Campaign details', description: 'Campaign configuration, target companies, and supported performance context.' },
-  { path: '/tasks', title: 'Tasks', description: 'Track work associated with a company or lead.' },
-  { path: '/notifications', title: 'Notifications', description: 'A destination for persistent notifications and related record context.' },
-  { path: '/users', title: 'User management', description: 'A foundation destination for account and role management.' },
-  { path: '/profile', title: 'Profile', description: 'A foundation destination for the current user profile.' },
-  { path: '/login', title: 'Sign in', description: 'Authentication behavior is outside this frontend foundation.' },
-  { path: '/register', title: 'Register', description: 'Registration availability and authentication behavior remain unresolved.' },
-]
+const allRoles = Object.values(roles)
 
 export const routeConfig = [
+  { path: '/', element: <LandingPage /> },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
+  { path: '/erp-demo', element: <ErpDemoPage /> },
   {
     path: '/',
-    element: <AppLayout />,
+    element: (
+      <ProtectedRoute allowedRoles={allRoles}>
+        <AppLayout />
+      </ProtectedRoute>
+    ),
     children: [
-      ...destinations.map(({ path, title, description }) => ({
-        path: path === '/' ? undefined : path.slice(1),
-        index: path === '/',
-        element: path === '/'
-          ? <DashboardPage />
-          : path === '/companies'
-            ? <CompaniesPage />
-            : path === '/companies/:companyId'
-              ? <CompanyDetailsPage />
-              : <FoundationPage title={title} description={description} />,
-      })),
+      { path: 'dashboard', element: <ConnectedDashboardPage /> },
+      { path: 'companies', element: <ConnectedCompaniesPage /> },
+      { path: 'companies/:companyId', element: <ConnectedCompanyDetailsPage /> },
+      { path: 'contacts', element: <ConnectedContactsPage /> },
+      {
+        path: 'leads',
+        element: (
+          <ProtectedRoute allowedRoles={[roles.ADMIN, roles.SALES_MANAGER, roles.SALES_REPRESENTATIVE]}>
+            <ConnectedLeadsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'campaigns',
+        element: (
+          <ProtectedRoute allowedRoles={[roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_MANAGER]}>
+            <CampaignsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'campaigns/:campaignId',
+        element: (
+          <ProtectedRoute allowedRoles={[roles.ADMIN, roles.MARKETING_MANAGER, roles.SALES_MANAGER]}>
+            <CampaignDetailsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'tasks',
+        element: (
+          <ProtectedRoute allowedRoles={[roles.ADMIN, roles.SALES_MANAGER, roles.SALES_REPRESENTATIVE]}>
+            <TasksPage />
+          </ProtectedRoute>
+        ),
+      },
+      { path: 'notifications', element: <NotificationsPage /> },
+      {
+        path: 'users',
+        element: (
+          <ProtectedRoute allowedRoles={[roles.ADMIN, roles.SALES_MANAGER]}>
+            <UsersPage />
+          </ProtectedRoute>
+        ),
+      },
+      { path: 'profile', element: <ProfilePage /> },
+      { path: 'unauthorized', element: <UnauthorizedPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
